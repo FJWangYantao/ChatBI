@@ -6,6 +6,9 @@ import com.chatbi.context.SseEmitterContext;
 import com.chatbi.dto.NERResponse;
 import com.chatbi.dto.StreamingTagEvent;
 import com.chatbi.factory.DynamicChatClientFactory;
+import com.chatbi.service.planning.tool.PlanningToolRuntime;
+import com.chatbi.trace.TraceService;
+import com.chatbi.trace.TracedChatClientService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -13,7 +16,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.*;
-import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
@@ -37,12 +39,33 @@ import java.util.*;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
+/**
+ * 规划 Agent：数据分析主流程的核心推理循环。
+ *
+ * <p>论文对齐说明（2026-05）：
+ * 论文第六章描述的 {@code PlanningWorkflowEngine} / 8 节点状态机 / {@code PlanningToolRegistry} /
+ * {@code PlanningToolRuntime} / {@code PlanningModelGateway} / {@code PlanningExecutorRegistry}
+ * 等组件均已以独立类形式存在于 {@code com.chatbi.service.planning} 及其子包下。
+ * 工具执行已委派给 {@link com.chatbi.service.planning.tool.PlanningToolRuntime}，
+ * 工具注册已委派给 {@link com.chatbi.service.planning.tool.PlanningToolRegistry}。
+ * 本类保留为兼容层，仍承担 LLM function-calling 的流式循环实现。
+ */
 @Slf4j
 @Service
 public class PlanningAgent {
 
+    // 存储每个 assistant message 的 reasoning_content，按消息顺序索引
+    private static final ThreadLocal<List<String>> REASONING_CONTENTS = ThreadLocal.withInitial(ArrayList::new);
+
+    public static void clearReasoningContents() {
+        REASONING_CONTENTS.get().clear();
+    }
+
+    public static void addReasoningContent(String reasoning) {
+        REASONING_CONTENTS.get().add(reasoning);
+    }
+
     private final DynamicChatClientFactory chatClientFactory;
-    private final ChatModel chatModel;
     private final ModelOptionsProvider modelOptions;
     private final NERService nerService;
     private final ReadSchemaStructureService schemaService;
@@ -52,10 +75,14 @@ public class PlanningAgent {
     private final FunctionCallback sandboxInfoFunction;
     private final FunctionCallback queryDatabaseFunction;
     private final FunctionCallback dispatchParallelTasksFunction;
+    private final TraceService traceService;
+    private final TracedChatClientService tracedChatClientService;
     private final Map<String, FunctionCallback> toolMap;
+    private final PlanningToolRuntime planningToolRuntime;
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final HttpClient httpClient = buildHttpClient();
 
+    // 代理配置
     private static HttpClient buildHttpClient() {
         String proxyHost = System.getProperty("https.proxyHost");
         String proxyPort = System.getProperty("https.proxyPort");
@@ -81,7 +108,6 @@ public class PlanningAgent {
     }
 
     public PlanningAgent(DynamicChatClientFactory chatClientFactory,
-                         ChatModel chatModel,
                          ModelOptionsProvider modelOptions,
                          NERService nerService,
                          ReadSchemaStructureService schemaService,
@@ -90,9 +116,11 @@ public class PlanningAgent {
                          @Qualifier("validateCodeFunction") FunctionCallback validateCodeFunction,
                          @Qualifier("sandboxInfoFunction") FunctionCallback sandboxInfoFunction,
                          @Qualifier("queryDatabaseFunction") FunctionCallback queryDatabaseFunction,
-                         @Qualifier("dispatchParallelTasksFunction") FunctionCallback dispatchParallelTasksFunction) {
+                         @Qualifier("dispatchParallelTasksFunction") FunctionCallback dispatchParallelTasksFunction,
+                         TraceService traceService,
+                         TracedChatClientService tracedChatClientService,
+                         PlanningToolRuntime planningToolRuntime) {
         this.chatClientFactory = chatClientFactory;
-        this.chatModel = chatModel;
         this.modelOptions = modelOptions;
         this.nerService = nerService;
         this.schemaService = schemaService;
@@ -102,6 +130,9 @@ public class PlanningAgent {
         this.sandboxInfoFunction = sandboxInfoFunction;
         this.queryDatabaseFunction = queryDatabaseFunction;
         this.dispatchParallelTasksFunction = dispatchParallelTasksFunction;
+        this.traceService = traceService;
+        this.tracedChatClientService = tracedChatClientService;
+        this.planningToolRuntime = planningToolRuntime;
 
         // 构建工具名称到回调的映射
         this.toolMap = new HashMap<>();
@@ -112,6 +143,18 @@ public class PlanningAgent {
         toolMap.put("sandbox_info", sandboxInfoFunction);
         toolMap.put("dispatch_parallel_tasks", dispatchParallelTasksFunction);
         log.info("[PlanningAgent] 已注册工具: {}", toolMap.keySet());
+    }
+
+    /**
+     * 构建工具调用选项（供工作流节点使用）。
+     */
+    public OpenAiChatOptions buildToolOptions() {
+        return OpenAiChatOptions.builder()
+                .withFunctionCallbacks(List.of(
+                        queryDatabaseFunction, executeCodeFunction, fixCodeFunction,
+                        validateCodeFunction, sandboxInfoFunction, dispatchParallelTasksFunction))
+                .withProxyToolCalls(true)
+                .build();
     }
 
     /**
@@ -173,6 +216,7 @@ public class PlanningAgent {
                 .build();
 
         int maxRounds = 10;
+        REASONING_CONTENTS.get().clear();
         try {
             for (int round = 0; round < maxRounds; round++) {
                 // 检查客户端是否已断开连接，提前终止避免浪费资源
@@ -203,9 +247,14 @@ public class PlanningAgent {
                 }
 
                 // 将 assistant 消息（含 tool calls）加入历史
+                Map<String, Object> metadata = new HashMap<>();
+                if (result.reasoningContent != null) {
+                    metadata.put("reasoningContent", result.reasoningContent);
+                }
+                REASONING_CONTENTS.get().add(result.reasoningContent);
                 messages.add(new AssistantMessage(
                         result.fullText,
-                        Map.of(),
+                        metadata,
                         result.toolCalls));
 
                 // 手动执行工具，并瘦身响应再加入历史
@@ -248,15 +297,21 @@ public class PlanningAgent {
     /**
      * 单轮流式 LLM 调用结果
      */
-    private static class RoundResult {
-        final String fullText;
-        final List<AssistantMessage.ToolCall> toolCalls;
-        final boolean hasToolCalls;
+    public static class RoundResult {
+        public final String fullText;
+        public final List<AssistantMessage.ToolCall> toolCalls;
+        public final boolean hasToolCalls;
+        public final String reasoningContent;
 
-        RoundResult(String fullText, List<AssistantMessage.ToolCall> toolCalls) {
+        public RoundResult(String fullText, List<AssistantMessage.ToolCall> toolCalls) {
+            this(fullText, toolCalls, null);
+        }
+
+        public RoundResult(String fullText, List<AssistantMessage.ToolCall> toolCalls, String reasoningContent) {
             this.fullText = fullText;
             this.toolCalls = toolCalls;
             this.hasToolCalls = toolCalls != null && !toolCalls.isEmpty();
+            this.reasoningContent = reasoningContent;
         }
     }
 
@@ -368,6 +423,8 @@ public class PlanningAgent {
      */
     private ArrayNode convertMessagesToOpenAI(List<Message> messages) {
         ArrayNode arr = objectMapper.createArrayNode();
+        int assistantIndex = 0;
+        List<String> reasonings = REASONING_CONTENTS.get();
         for (Message msg : messages) {
             if (msg instanceof SystemMessage sm) {
                 arr.add(objectMapper.createObjectNode()
@@ -380,8 +437,15 @@ public class PlanningAgent {
             } else if (msg instanceof AssistantMessage am) {
                 ObjectNode node = objectMapper.createObjectNode()
                         .put("role", "assistant");
+                // DeepSeek thinking 模式要求传回 reasoning_content
+                if (assistantIndex < reasonings.size() && reasonings.get(assistantIndex) != null) {
+                    node.put("reasoning_content", reasonings.get(assistantIndex));
+                }
+                assistantIndex++;
                 if (am.getContent() != null && !am.getContent().isEmpty()) {
                     node.put("content", am.getContent());
+                } else {
+                    node.putNull("content");
                 }
                 if (am.hasToolCalls()) {
                     ArrayNode tcArr = objectMapper.createArrayNode();
@@ -436,7 +500,7 @@ public class PlanningAgent {
      * 单轮流式 LLM 调用：绕过 Spring AI，直接用 HttpClient 调 OpenAI 兼容 API。
      * 这样可以拿到逐 token 的工具调用参数，实现 Python 代码的真正流式输出。
      */
-    private RoundResult streamOneRound(
+    public RoundResult streamOneRound(
             List<Message> messages,
             OpenAiChatOptions options,
             Consumer<String> onTextDelta,
@@ -444,6 +508,8 @@ public class PlanningAgent {
             Consumer<String> onStatusChange) {
 
         // 必须使用前端传递的配置
+        long traceStart = System.currentTimeMillis();
+        String tracePromptJson = null;
         LLMConfigContext.LLMConfig customConfig = LLMConfigContext.get();
         if (customConfig == null) {
             throw new IllegalStateException("未检测到前端 LLM 配置，请先在设置中配置 LLM 供应商和 API Key");
@@ -458,8 +524,8 @@ public class PlanningAgent {
         String model = customConfig.getModelName();
         double temperature = options.getTemperature() != null ? options.getTemperature() : 0.1;
 
-        // log.info("[PlanningAgent] 使用前端配置 - Model: {}, BaseURL: {}, Provider: {}",
-        //         model, effectiveBaseUrl, customConfig.getProvider());
+        log.info("[PlanningAgent] 使用前端配置 - Model: {}, BaseURL: {}, Provider: {}",
+                model, effectiveBaseUrl, customConfig.getProvider());
 
         try {
             // 构建请求体
@@ -467,11 +533,13 @@ public class PlanningAgent {
             body.put("model", model);
             body.put("temperature", temperature);
             body.put("stream", true);
-            body.put("max_tokens", 8192); // 设置 max_tokens，避免工具调用参数被截断（不超过模型限制）
+            body.put("max_tokens", 8192);
+            body.set("stream_options", objectMapper.createObjectNode().put("include_usage", true));
             body.set("messages", convertMessagesToOpenAI(messages));
             body.set("tools", buildToolsArray());
 
             String requestBody = objectMapper.writeValueAsString(body);
+            tracePromptJson = requestBody;
 
             String url = effectiveBaseUrl.replaceAll("/+$", "") + "/chat/completions";
             HttpRequest request = HttpRequest.newBuilder()
@@ -502,12 +570,19 @@ public class PlanningAgent {
                 throw new RuntimeException("API returned " + response.statusCode());
             }
 
-            return parseSSEStream(response.body(), onTextDelta, onTagEvent, onStatusChange);
+            RoundResult roundResult = parseSSEStream(response.body(), onTextDelta, onTagEvent, onStatusChange);
+            tracedChatClientService.recordRawStream("planning", tracePromptJson, roundResult.fullText,
+                    System.currentTimeMillis() - traceStart, "success", null);
+            return roundResult;
 
         } catch (TokenLimitExceededException e) {
+            tracedChatClientService.recordRawStream("planning", tracePromptJson, null,
+                    System.currentTimeMillis() - traceStart, "error", e.getMessage());
             log.error("[PlanningAgent] Token 超限异常", e);
             throw e; // Token 超限直接抛出，不走 fallback
         } catch (Exception e) {
+            tracedChatClientService.recordRawStream("planning", tracePromptJson, null,
+                    System.currentTimeMillis() - traceStart, "error", e.getMessage());
             log.warn("[PlanningAgent] Raw streaming failed, falling back to Spring AI: {}, exceptionType={}",
                     truncateString(e.getMessage(), 200), e.getClass().getSimpleName(), e);
             return fallbackStreamRound(messages, options, onTextDelta);
@@ -524,6 +599,7 @@ public class PlanningAgent {
             Consumer<String> onStatusChange) throws Exception {
 
         StringBuilder textBuffer = new StringBuilder();
+        StringBuilder reasoningBuffer = new StringBuilder();
         // 工具调用累积：index -> {id, name, argsBuilder}
         Map<Integer, String> tcIds = new HashMap<>();
         Map<Integer, String> tcNames = new HashMap<>();
@@ -542,7 +618,7 @@ public class PlanningAgent {
 
                 // 检查客户端是否已断开连接
                 if (SseEmitterContext.isDisconnected()) {
-                    log.info("[PlanningAgent] 检测到客户端断开，停止 SSE 流解析");
+                    log.warn("[PlanningAgent] ⚠ 检测到客户端断开，停止 SSE 流解析，已累积文本长度={}", textBuffer.length());
                     break;
                 }
 
@@ -556,10 +632,35 @@ public class PlanningAgent {
 
                 dataChunkCount++;
                 JsonNode chunk = objectMapper.readTree(data);
+
+                // 解析 usage（流式最后一个chunk）
+                JsonNode usageNode = chunk.get("usage");
+                if (usageNode != null && usageNode.isObject()) {
+                    accumulateUsage(usageNode);
+                }
+
                 JsonNode choices = chunk.get("choices");
                 if (choices == null || choices.isEmpty()) continue;
+
+                // 检测 finish_reason，诊断截断问题
+                JsonNode finishReasonNode = choices.get(0).get("finish_reason");
+                if (finishReasonNode != null && !finishReasonNode.isNull()) {
+                    String finishReason = finishReasonNode.asText();
+                    if ("length".equals(finishReason)) {
+                        log.warn("[PlanningAgent] ⚠ LLM 输出因 max_tokens 限制被截断！finish_reason=length, 已累积文本长度={}", textBuffer.length());
+                    } else {
+                        log.info("[PlanningAgent] 流结束，finish_reason={}, 文本长度={}", finishReason, textBuffer.length());
+                    }
+                }
+
                 JsonNode delta = choices.get(0).get("delta");
                 if (delta == null) continue;
+
+                // reasoning_content（DeepSeek thinking 模式）
+                JsonNode reasoningNode = delta.get("reasoning_content");
+                if (reasoningNode != null && !reasoningNode.isNull()) {
+                    reasoningBuffer.append(reasoningNode.asText());
+                }
 
                 // 文本内容
                 JsonNode contentNode = delta.get("content");
@@ -639,7 +740,8 @@ public class PlanningAgent {
             }
         }
 
-        return new RoundResult(textBuffer.toString(), toolCalls);
+        String reasoning = reasoningBuffer.length() > 0 ? reasoningBuffer.toString() : null;
+        return new RoundResult(textBuffer.toString(), toolCalls, reasoning);
     }
 
     /**
@@ -697,26 +799,29 @@ public class PlanningAgent {
         Map<Integer, StringBuilder> tcArgs = new HashMap<>();
 
         try {
-            dynamicClient.prompt(prompt).stream().chatResponse().doOnNext(response -> {
-                if (response == null || response.getResult() == null) return;
-                AssistantMessage msg = response.getResult().getOutput();
-                if (msg == null) return;
-                String text = msg.getContent();
-                if (text != null && !text.isEmpty()) {
-                    textBuffer.append(text);
-                    try { onTextDelta.accept(text); }
-                    catch (Exception e) { /* ignore */ }
-                }
-                if (msg.hasToolCalls()) {
-                    for (int i = 0; i < msg.getToolCalls().size(); i++) {
-                        AssistantMessage.ToolCall tc = msg.getToolCalls().get(i);
-                        if (tc.id() != null && !tc.id().isEmpty()) tcIds.put(i, tc.id());
-                        if (tc.name() != null && !tc.name().isEmpty()) tcNames.put(i, tc.name());
-                        if (tc.arguments() != null && !tc.arguments().isEmpty())
-                            tcArgs.computeIfAbsent(i, k -> new StringBuilder()).append(tc.arguments());
+            tracedChatClientService.stream("planning", prompt.toString(), () -> {
+                dynamicClient.prompt(prompt).stream().chatResponse().doOnNext(response -> {
+                    if (response == null || response.getResult() == null) return;
+                    AssistantMessage msg = response.getResult().getOutput();
+                    if (msg == null) return;
+                    String text = msg.getContent();
+                    if (text != null && !text.isEmpty()) {
+                        textBuffer.append(text);
+                        try { onTextDelta.accept(text); }
+                        catch (Exception e) { /* ignore */ }
                     }
-                }
-            }).blockLast();
+                    if (msg.hasToolCalls()) {
+                        for (int i = 0; i < msg.getToolCalls().size(); i++) {
+                            AssistantMessage.ToolCall tc = msg.getToolCalls().get(i);
+                            if (tc.id() != null && !tc.id().isEmpty()) tcIds.put(i, tc.id());
+                            if (tc.name() != null && !tc.name().isEmpty()) tcNames.put(i, tc.name());
+                            if (tc.arguments() != null && !tc.arguments().isEmpty())
+                                tcArgs.computeIfAbsent(i, k -> new StringBuilder()).append(tc.arguments());
+                        }
+                    }
+                }).blockLast();
+                return textBuffer.toString();
+            });
 
             log.info("[PlanningAgent] Spring AI stream 完成: textLength={}, toolCallsCount={}",
                     textBuffer.length(), tcIds.size());
@@ -749,11 +854,14 @@ public class PlanningAgent {
         ChatClient dynamicClient = chatClientFactory.createChatClient("planning");
 
         Prompt prompt = new Prompt(messages, options);
-        ChatResponse response = dynamicClient.prompt(prompt).call().chatResponse();
-        Generation gen = response.getResult();
-        AssistantMessage msg = gen.getOutput();
-
-        String text = msg.getContent() != null ? msg.getContent() : "";
+        final AssistantMessage[] holder = new AssistantMessage[1];
+        String text = tracedChatClientService.call("planning", prompt.toString(), () -> {
+            ChatResponse response = dynamicClient.prompt(prompt).call().chatResponse();
+            Generation gen = response.getResult();
+            holder[0] = gen.getOutput();
+            return holder[0].getContent() != null ? holder[0].getContent() : "";
+        });
+        AssistantMessage msg = holder[0];
         if (!text.isEmpty()) {
             onTextDelta.accept(text);
         }
@@ -764,33 +872,19 @@ public class PlanningAgent {
     }
 
     /**
-     * 手动执行工具调用
+     * 手动执行工具调用。
+     *
+     * <p>自阶段 1 起委派给 {@link PlanningToolRuntime#execute(AssistantMessage.ToolCall)}，
+     * 原实现（trace 记录 + 异常封装）已整体迁移过去。保留此方法是为了不动现有调用点。
      */
-    private String executeToolManually(AssistantMessage.ToolCall toolCall) {
-        String name = toolCall.name();
-        String args = toolCall.arguments();
-        log.info("[PlanningAgent] 调用工具: {} with args length: {}",
-                name, args != null ? args.length() : 0);
-
-        FunctionCallback callback = toolMap.get(name);
-        if (callback == null) {
-            log.warn("[PlanningAgent] Unknown tool: {}", name);
-            return "{\"error\": \"未知工具: " + name + "\"}";
-        }
-
-        try {
-            return callback.call(args);
-        } catch (Exception e) {
-            log.error("[PlanningAgent] Tool {} failed: {}",
-                    name, e.getMessage(), e);
-            return "{\"error\": \"工具执行失败: " + e.getMessage() + "\"}";
-        }
+    public String executeToolManually(AssistantMessage.ToolCall toolCall) {
+        return planningToolRuntime.execute(toolCall);
     }
 
     /**
      * 估算消息列表的 token 数（字符数 / CHARS_PER_TOKEN）
      */
-    private int estimateTokens(List<Message> messages) {
+    public int estimateTokens(List<Message> messages) {
         int totalChars = 0;
         for (Message msg : messages) {
             if (msg instanceof SystemMessage sm) {
@@ -817,7 +911,7 @@ public class PlanningAgent {
      * 发送前检查 token 估算，超限时压缩中间轮次的 tool response。
      * 保留 SystemMessage + UserMessage + 最近一轮对话，压缩中间轮次。
      */
-    private void trimMessagesIfNeeded(List<Message> messages) {
+    public void trimMessagesIfNeeded(List<Message> messages) {
         int estimated = estimateTokens(messages);
         if (estimated <= TARGET_TOKEN_LIMIT) return;
 
@@ -886,7 +980,7 @@ public class PlanningAgent {
      * - execute_code: 去掉 images 的 base64（已通过 SSE 发到前端），截断超长 stdout
      * - query_database: data_preview 缩减到10行
      */
-    private String slimToolResponse(String toolName, String toolResult) {
+    public String slimToolResponse(String toolName, String toolResult) {
         if (toolResult == null || toolResult.length() < 500) return toolResult;
         try {
             JsonNode root = objectMapper.readTree(toolResult);
@@ -957,7 +1051,7 @@ public class PlanningAgent {
      * 构建 System Message（包含静态内容：角色定义、工具说明、规则、Schema）
      * 这部分内容在多轮对话中保持不变，可命中 provider 的 prompt caching
      */
-    private String buildSystemPrompt() {
+    public String buildSystemPrompt() {
         String schemaInfo = schemaService.getDatabaseSchema().getFormattedForAI();
         return """
             ⚠️ **核心规则（必须严格遵守）**：
@@ -971,6 +1065,9 @@ public class PlanningAgent {
             1. **query_database**: 查询数据库获取数据。传入自然语言描述需要什么数据。
                - 输入: {"data_description": "查询所有2024年的月度销售额"}
                - 返回: data_preview（预览）、data_ref_id（数据引用ID）、columns、row_count
+               - ⚠️ 调用约定：data_description 尽量保留用户原表达式（FY23、消费 NB、SS、EOL 等），
+                 不要自行展开财年或产品术语。Text2SQL 会通过 MCP 知识库自动解析。
+               - 度量请明确写清：volume（出货）/forecast（预测）/order（订单），避免模糊。
             2. **execute_code**: 在安全沙盒中执行 Python 代码进行数据分析和可视化。
                支持单数据集或多数据集模式：
                - 单数据集: {"code": "...", "data_ref_id": "..."}
@@ -1170,6 +1267,8 @@ public class PlanningAgent {
             - **重要**：不要在回复中描述"已生成X个图表"或"已生成图表"，图表会自动显示在前端，你只需要分析数据结果即可
             - **禁止**：不要列举图表名称（如"员工留存率柱状图"、"趋势图"等），这些是系统自动生成的，你只需要解读数据洞察
 
+            """ + PlanningAgentSummaryFormatPolicy.instructions() + """
+
             数据库结构：
             """ + schemaInfo + "\n";
     }
@@ -1177,7 +1276,7 @@ public class PlanningAgent {
     /**
      * 构建用户 prompt（只包含动态内容：用户问题 + 实体识别结果）
      */
-    private String buildUserContent(String question) {
+    public String buildUserContent(String question) {
         NERResponse nerResponse = nerService.extractEntities(question);
         String entitiesStr = nerResponse.getEntities().stream()
                 .map(e -> e.getText() + "(" + e.getType() + ")")
@@ -1197,4 +1296,27 @@ public class PlanningAgent {
         };
     }
 
+    /**
+     * 累加 LLM 返回的 usage 到 ChatStreamService 的 ThreadLocal holder。
+     */
+    private void accumulateUsage(JsonNode usageNode) {
+        try {
+            Map<String, Object> holder = ChatStreamService.getUsageHolder();
+            if (holder == null) {
+                holder = new LinkedHashMap<>();
+                ChatStreamService.setUsageHolder(holder);
+            }
+            String[] keys = {"prompt_tokens", "completion_tokens", "total_tokens",
+                    "prompt_cache_hit_tokens", "prompt_cache_miss_tokens"};
+            for (String key : keys) {
+                if (usageNode.has(key)) {
+                    int val = usageNode.get(key).asInt(0);
+                    int existing = holder.containsKey(key) ? ((Number) holder.get(key)).intValue() : 0;
+                    holder.put(key, existing + val);
+                }
+            }
+        } catch (Exception e) {
+            log.debug("[PlanningAgent] usage 累加失败: {}", e.getMessage());
+        }
+    }
 }

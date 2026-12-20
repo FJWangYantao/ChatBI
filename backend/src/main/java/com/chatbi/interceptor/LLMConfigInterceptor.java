@@ -26,6 +26,7 @@ public class LLMConfigInterceptor implements HandlerInterceptor {
         String apiKey = request.getHeader("X-LLM-API-Key");
         String model = request.getHeader("X-LLM-Model");
         String baseUrl = request.getHeader("X-LLM-Base-URL");
+        String thinking = request.getHeader("X-LLM-Thinking");
 
         // 只对聊天接口强制要求前端配置
         String requestPath = request.getRequestURI();
@@ -47,6 +48,9 @@ public class LLMConfigInterceptor implements HandlerInterceptor {
             config.setApiKey(apiKey);
             config.setModelName(model);
             config.setBaseUrl(baseUrl);
+            if ("enabled".equalsIgnoreCase(thinking) || "disabled".equalsIgnoreCase(thinking)) {
+                config.setThinking(thinking.toLowerCase());
+            }
             LLMConfigContext.set(config);
 
             log.info("[LLMConfigInterceptor] ✅ 使用前端配置 - Provider: {}, Model: {}, BaseURL: {}",

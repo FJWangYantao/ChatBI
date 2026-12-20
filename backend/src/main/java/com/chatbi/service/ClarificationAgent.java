@@ -2,6 +2,7 @@ package com.chatbi.service;
 
 import com.chatbi.config.ModelOptionsProvider;
 import com.chatbi.factory.DynamicChatClientFactory;
+import com.chatbi.trace.TracedChatClientService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
@@ -15,10 +16,14 @@ public class ClarificationAgent {
 
     private final DynamicChatClientFactory chatClientFactory;
     private final ModelOptionsProvider modelOptions;
+    private final TracedChatClientService tracedChatClientService;
 
-    public ClarificationAgent(DynamicChatClientFactory chatClientFactory, ModelOptionsProvider modelOptions) {
+    public ClarificationAgent(DynamicChatClientFactory chatClientFactory,
+                              ModelOptionsProvider modelOptions,
+                              TracedChatClientService tracedChatClientService) {
         this.chatClientFactory = chatClientFactory;
         this.modelOptions = modelOptions;
+        this.tracedChatClientService = tracedChatClientService;
     }
 
     /**
@@ -46,10 +51,10 @@ public class ClarificationAgent {
 
         try {
             ChatClient chatClient = chatClientFactory.createChatClient("clarification");
-            String response = chatClient.prompt()
+            String response = tracedChatClientService.call("clarification", prompt, () -> chatClient.prompt()
                     .user(prompt)
                     .call()
-                    .content();
+                    .content());
             log.debug("[ClarificationAgent] question='{}', response='{}'", question, response);
 
             if (response == null || response.trim().toUpperCase().startsWith("NO")) {

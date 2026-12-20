@@ -4,7 +4,7 @@
 import json
 import logging
 from typing import List, Optional, Dict, Any
-from sqlalchemy import create_engine, Column, Integer, String, Text, DateTime, ForeignKey
+from sqlalchemy import create_engine, Column, Integer, String, Text, DateTime, ForeignKey, text
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, relationship
 from sqlalchemy.sql import func
@@ -59,6 +59,7 @@ class ColumnMapping(Base):
     data_type = Column(String(50))
     description = Column(Text)
     sample_values = Column(Text)  # JSON 数组
+    filter_condition = Column(Text, nullable=True)
 
     # 关系
     term = relationship("BusinessTerm", back_populates="column_mappings")
@@ -72,6 +73,7 @@ class ColumnMapping(Base):
             "data_type": self.data_type,
             "description": self.description,
             "sample_values": json.loads(self.sample_values) if self.sample_values else [],
+            "filter_condition": self.filter_condition,
         }
 
 
@@ -165,16 +167,30 @@ class Database:
     def init_db(self):
         """初始化数据库"""
         Base.metadata.create_all(self.engine)
+        self._ensure_column_mapping_filter_condition()
         logger.info("数据库表创建成功")
 
+    def _ensure_column_mapping_filter_condition(self):
+        """为旧 SQLite 知识库补充 filter_condition 列。"""
+        if self.engine.dialect.name != "sqlite":
+            return
+
+        with self.engine.connect() as conn:
+            columns = conn.execute(text("PRAGMA table_info(column_mappings)")).fetchall()
+            column_names = {row[1] for row in columns}
+            if "filter_condition" not in column_names:
+                conn.execute(text("ALTER TABLE column_mappings ADD COLUMN filter_condition TEXT"))
+                conn.commit()
+
     def load_initial_data(self):
-        """加载初始数据"""
+        """加载初始数据（每次启动都重新加载，确保数据最新）"""
         session = self.SessionLocal()
         try:
-            # 检查是否已有数据
-            if session.query(BusinessTerm).count() > 0:
-                logger.info("数据库已有数据，跳过初始化")
-                return
+            # 清空现有数据
+            session.query(ColumnMapping).delete()
+            session.query(BusinessTerm).delete()
+            session.commit()
+            logger.info("已清空旧数据，开始加载最新数据")
 
             # 读取初始数据文件
             with open(INITIAL_DATA_FILE, "r", encoding="utf-8") as f:
@@ -207,6 +223,7 @@ class Database:
                         data_type=mapping_data.get("data_type"),
                         description=mapping_data.get("description"),
                         sample_values=json.dumps(mapping_data.get("sample_values", []), ensure_ascii=False),
+                        filter_condition=mapping_data.get("filter_condition"),
                     )
                     session.add(mapping)
 

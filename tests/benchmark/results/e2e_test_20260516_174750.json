@@ -1,0 +1,53 @@
+{
+  "test_time": "2026-05-16T17:47:50.801447",
+  "config": {
+    "backend": "http://localhost:8080/api",
+    "provider": "deepseek",
+    "model": "deepseek-v4-flash",
+    "thinking": false
+  },
+  "results": [
+    {
+      "id": "Q001",
+      "question": "2024年4月所有产品的出货量一共多少？",
+      "first_token_ms": 168,
+      "total_duration_ms": 1449,
+      "sql_execution_success": null,
+      "generated_sql": "SELECT SUM(Volume) AS total_shipment_volume\nFROM statshipmentboxai\nWHERE Year = 2024 AND Month = 4;",
+      "prompt_tokens": 3965,
+      "completion_tokens": 32,
+      "total_tokens": 3997,
+      "cache_hit_tokens": 0,
+      "cache_miss_tokens": 3965,
+      "error": ""
+    },
+    {
+      "id": "Q002",
+      "question": "23财年消费NB 后半年一共出了多少货？",
+      "first_token_ms": 25,
+      "total_duration_ms": 1214,
+      "sql_execution_success": null,
+      "generated_sql": "SELECT SUM(Volume) AS total_shipment_volume\nFROM statshipmentboxai\nWHERE PRODUCT_CATEGORY = 'Consumer Notebook'\n  AND FiscalYear = 2023\n  AND FiscalQuarter IN (3, 4);",
+      "prompt_tokens": 5134,
+      "completion_tokens": 50,
+      "total_tokens": 5184,
+      "cache_hit_tokens": 0,
+      "cache_miss_tokens": 5134,
+      "error": ""
+    },
+    {
+      "id": "Q003",
+      "question": "FY23全年所有产品的出货量",
+      "first_token_ms": 38,
+      "total_duration_ms": 1223,
+      "sql_execution_success": null,
+      "generated_sql": "SELECT SUM(Volume) AS total_volume\nFROM statshipmentboxai\nWHERE FiscalYear = 2023",
+      "prompt_tokens": 4693,
+      "completion_tokens": 24,
+      "total_tokens": 4717,
+      "cache_hit_tokens": 0,
+      "cache_miss_tokens": 4693,
+      "error": ""
+    }
+  ]
+}

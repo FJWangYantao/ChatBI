@@ -12,6 +12,44 @@ from database import db
 
 logger = logging.getLogger(__name__)
 
+SEEDED_PRODUCT_NAMES = [
+    "IPS5 16IRL8",
+    "IPS5 16IRL9",
+    "IPS3 15IAH8",
+    "IPS3 15AMN8",
+    "LOQ 15IRX7",
+    "LOQ 15IRX8",
+    "LOQ 15IRX9",
+    "LOQ 15AHP9",
+    "Yoga Pro 9 Gen 90",
+    "Yoga Pro 7 Gen 90",
+    "Yoga Slim 7 14IMH9",
+    "YGS7 14IMH9",
+    "Yoga 6 13ABR8",
+    "C990 14IMH9",
+    "C990 14AHP9",
+    "IdeaPad 1 15IGL7",
+    "IdeaPad Pro 5 14IRH8",
+    "IdeaPad Pro 5 14AHP9",
+    "Legion 5 16IRX8",
+    "Legion Pro 7 16IRX9",
+    "Flex 5 14ABR8",
+    "Duet 580",
+    "Legion Go",
+    "Yoga Book 9",
+    "ThinkBook 14 G6",
+    "ThinkBook 16 G7",
+    "S3 14IRU8",
+    "S3 15ABR8",
+    "S5 14IRL8",
+    "YGS9 14IMH9",
+]
+
+GEO_SUFFIXES = ("AP India", "EMEA", "PRC", "NA", "AP", "JP")
+SHORT_PRODUCT_FILTERS = {
+    "C990": "(s.PRODUCT_NAME LIKE '%C990%' OR s.PRODUCT_SERIES LIKE '%C990%')",
+}
+
 
 class TermService:
     """术语查询服务"""
@@ -71,6 +109,10 @@ class TermService:
         if reference_date is None:
             reference_date = date.today()
 
+        cross_fiscal_year = self._parse_cross_fiscal_year(expression, {"start_month": 4})
+        if cross_fiscal_year:
+            return cross_fiscal_year
+
         # 尝试匹配各种时间表达式模式
         for expr_rule in self.time_expressions:
             pattern = expr_rule["pattern"]
@@ -87,6 +129,14 @@ class TermService:
 
         if expr_type == "fiscal_year":
             return self._parse_fiscal_year(expression, parse_rule, reference_date)
+        elif expr_type == "year":
+            return self._parse_year(expression)
+        elif expr_type == "year_month":
+            return self._parse_year_month(expression)
+        elif expr_type == "year_month_range":
+            return self._parse_year_month_range(expression)
+        elif expr_type == "year_half":
+            return self._parse_year_half(expression)
         elif expr_type == "quarter":
             return self._parse_quarter(expression, reference_date)
         elif expr_type == "year_quarter":
@@ -103,6 +153,8 @@ class TermService:
             return self._parse_calendar_quarter(expression, reference_date)
         elif expr_type == "cross_fiscal_year":
             return self._parse_cross_fiscal_year(expression, parse_rule)
+        elif expr_type == "fiscal_year_range":
+            return self._parse_fiscal_year_range(expression)
         elif expr_type == "fiscal_year_quarter":
             return self._parse_fiscal_year_quarter(expression, parse_rule)
 
@@ -128,15 +180,97 @@ class TermService:
         start_month = rule.get("start_month", 1)
 
         start_date = date(year, start_month, 1)
-        end_date = date(year, 12, 31)
+        # 财年结束日期：次年起始月前一天（如4月开始 → 次年3月31日）
+        if start_month == 1:
+            end_date = date(year, 12, 31)
+        else:
+            end_date = date(year + 1, start_month, 1) - relativedelta(days=1)
 
         return {
             "expression": expression,
             "type": "fiscal_year",
             "start_date": start_date.isoformat(),
             "end_date": end_date.isoformat(),
-            "sql_condition": f"date_column >= '{start_date}' AND date_column <= '{end_date}'",
+            "sql_condition": f"FiscalYear = {year}",
             "description": f"财年{year}（{start_date} 至 {end_date}）"
+        }
+
+    def _parse_year(self, expression: str) -> Dict[str, Any]:
+        """解析自然年表达式（如 "2024年"）"""
+        match = re.search(r'(\d{4})年', expression)
+        if not match:
+            return None
+        year = int(match.group(1))
+        return {
+            "expression": expression,
+            "type": "year",
+            "start_date": date(year, 1, 1).isoformat(),
+            "end_date": date(year, 12, 31).isoformat(),
+            "sql_condition": f"Year = {year}",
+            "description": f"{year}年"
+        }
+
+    def _parse_year_month(self, expression: str) -> Dict[str, Any]:
+        """解析自然年月表达式（如 "2024年4月"）"""
+        match = re.search(r'(\d{4})年(\d{1,2})月', expression)
+        if not match:
+            return None
+        year = int(match.group(1))
+        month = int(match.group(2))
+        start_d = date(year, month, 1)
+        end_d = start_d + relativedelta(months=1, days=-1)
+        return {
+            "expression": expression,
+            "type": "year_month",
+            "start_date": start_d.isoformat(),
+            "end_date": end_d.isoformat(),
+            "sql_condition": f"Year = {year} AND Month = {month}",
+            "description": f"{year}年{month}月"
+        }
+
+    def _parse_year_month_range(self, expression: str) -> Dict[str, Any]:
+        """解析自然年月范围（如 "2024年4月到2024年9月" 或 "2024.2-2025.1"）"""
+        match = re.search(r'(\d{4})年(\d{1,2})月\s*(?:到|-|~|至)\s*(\d{4})年(\d{1,2})月', expression)
+        if not match:
+            match = re.search(r'(\d{4})\.(\d{1,2})-(\d{4})\.(\d{1,2})', expression)
+        if not match:
+            return None
+        start_y, start_m, end_y, end_m = map(int, match.groups())
+        start_d = date(start_y, start_m, 1)
+        end_d = date(end_y, end_m, 1) + relativedelta(months=1, days=-1)
+        if start_y == end_y:
+            sql_cond = f"Year = {start_y} AND Month >= {start_m} AND Month <= {end_m}"
+        else:
+            sql_cond = (f"((Year = {start_y} AND Month >= {start_m}) OR "
+                        f"(Year > {start_y} AND Year < {end_y}) OR "
+                        f"(Year = {end_y} AND Month <= {end_m}))")
+        return {
+            "expression": expression,
+            "type": "year_month_range",
+            "start_date": start_d.isoformat(),
+            "end_date": end_d.isoformat(),
+            "sql_condition": sql_cond,
+            "description": f"{start_y}年{start_m}月至{end_y}年{end_m}月"
+        }
+
+    def _parse_year_half(self, expression: str) -> Dict[str, Any]:
+        """解析自然年半年表达式（如 "2023年上半年"）"""
+        match = re.search(r'(\d{4})年(上|下)半年', expression)
+        if not match:
+            return None
+        year = int(match.group(1))
+        is_first_half = match.group(2) == "上"
+        start_month, end_month = (1, 6) if is_first_half else (7, 12)
+        label = "上半年" if is_first_half else "下半年"
+        start_d = date(year, start_month, 1)
+        end_d = date(year, end_month, 1) + relativedelta(months=1, days=-1)
+        return {
+            "expression": expression,
+            "type": "year_half",
+            "start_date": start_d.isoformat(),
+            "end_date": end_d.isoformat(),
+            "sql_condition": f"Year = {year} AND Month >= {start_month} AND Month <= {end_month}",
+            "description": f"{year}年{label}（{start_d} 至 {end_d}）"
         }
 
     def _parse_quarter(self, expression: str, reference_date: date) -> Dict[str, Any]:
@@ -355,13 +489,33 @@ class TermService:
             "type": "cross_fiscal_year",
             "start_date": start_d.isoformat(),
             "end_date": end_d.isoformat(),
-            "sql_condition": f"FiscalYear >= {start_fy} AND FiscalYear <= {end_fy}",
+            "sql_condition": f"FiscalYear IN ({start_fy}, {end_fy})",
             "description": f"FY{match.group(1)}/FY{match.group(2)}（{start_d} 至 {end_d}）"
+        }
+
+    def _parse_fiscal_year_range(self, expression: str) -> Dict[str, Any]:
+        """解析连续财年范围（如 "FY21~FY23"）"""
+        match = re.search(r'FY(\d{2})\s*[-~至]\s*FY(\d{2})', expression)
+        if not match:
+            return None
+        start_fy = 2000 + int(match.group(1))
+        end_fy = 2000 + int(match.group(2))
+        start_d = date(start_fy, 4, 1)
+        end_d = date(end_fy + 1, 4, 1) - relativedelta(days=1)
+        return {
+            "expression": expression,
+            "type": "fiscal_year_range",
+            "start_date": start_d.isoformat(),
+            "end_date": end_d.isoformat(),
+            "sql_condition": f"FiscalYear >= {start_fy} AND FiscalYear <= {end_fy}",
+            "description": f"FY{match.group(1)}至FY{match.group(2)}（{start_d} 至 {end_d}）"
         }
 
     def _parse_fiscal_year_quarter(self, expression: str, rule: Dict[str, Any]) -> Dict[str, Any]:
         """解析财年+财务季度表达式（如 "23FQ1", "FY23 FQ2"）"""
-        match = re.search(r'(\d{2,4})\s*FQ([1-4])', expression)
+        match = re.search(r'FY(\d{2,4})\s*F?Q([1-4])', expression)
+        if not match:
+            match = re.search(r'(\d{2,4})\s*FQ([1-4])', expression)
         if not match:
             return None
         year_str = match.group(1)
@@ -461,6 +615,109 @@ class TermService:
 
         return None
 
+    @staticmethod
+    def _normalize_product_text(text: str) -> str:
+        return re.sub(r"[^0-9a-zA-Z\u4e00-\u9fff]+", "", text).lower()
+
+    def _geo_suffix_alternative(self, product_name: str, query_norm: str) -> Optional[Dict[str, str]]:
+        for geo in GEO_SUFFIXES:
+            suffix = f" {geo}"
+            if not product_name.endswith(suffix):
+                continue
+            base_product_name = product_name[: -len(suffix)]
+            if base_product_name not in SEEDED_PRODUCT_NAMES:
+                continue
+
+            combined_norm = self._normalize_product_text(f"{base_product_name} {geo}")
+            base_norm = self._normalize_product_text(base_product_name)
+            if combined_norm not in query_norm and base_norm not in query_norm:
+                continue
+
+            return {
+                "product_name": base_product_name,
+                "table_name": "statshipmentboxai",
+                "column_name": "PRODUCT_NAME",
+                "geo": geo,
+                "filter_condition": f"s.PRODUCT_NAME = '{base_product_name}' AND s.GEO = '{geo}'",
+            }
+        return None
+
+    def _query_geo_suffix_alternative(self, product_name: str, query_norm: str) -> Optional[Dict[str, str]]:
+        for geo in GEO_SUFFIXES:
+            combined_norm = self._normalize_product_text(f"{product_name} {geo}")
+            if combined_norm not in query_norm:
+                continue
+            return {
+                "product_name": product_name,
+                "table_name": "statshipmentboxai",
+                "column_name": "PRODUCT_NAME",
+                "geo": geo,
+                "filter_condition": f"s.PRODUCT_NAME = '{product_name}' AND s.GEO = '{geo}'",
+            }
+        return None
+
+    def _short_product_filter(self, query_norm: str) -> List[Dict[str, str]]:
+        products = []
+        for product_name, filter_condition in SHORT_PRODUCT_FILTERS.items():
+            product_norm = self._normalize_product_text(product_name)
+            if product_norm and product_norm in query_norm:
+                products.append({
+                    "product_name": product_name,
+                    "table_name": "statshipmentboxai",
+                    "column_name": "PRODUCT_NAME",
+                    "match_type": "short_product_filter",
+                    "filter_condition": filter_condition,
+                })
+        return products
+
+    def _identify_exact_products(self, user_query: str) -> List[Dict[str, str]]:
+        query_norm = self._normalize_product_text(user_query)
+        products = self._short_product_filter(query_norm)
+        seen_filters = set()
+        for product in products:
+            seen_filters.add(product["filter_condition"])
+        for product_name in SEEDED_PRODUCT_NAMES:
+            product_norm = self._normalize_product_text(product_name)
+            if product_norm and product_norm in query_norm:
+                product = {
+                    "product_name": product_name,
+                    "table_name": "statshipmentboxai",
+                    "column_name": "PRODUCT_NAME",
+                    "filter_condition": f"s.PRODUCT_NAME = '{product_name}'",
+                }
+                products.append(product)
+                seen_filters.add(product["filter_condition"])
+
+                geo_alternative = self._geo_suffix_alternative(product_name, query_norm)
+                if geo_alternative and geo_alternative["filter_condition"] not in seen_filters:
+                    products.append(geo_alternative)
+                    seen_filters.add(geo_alternative["filter_condition"])
+
+                query_geo_alternative = self._query_geo_suffix_alternative(product_name, query_norm)
+                if query_geo_alternative and query_geo_alternative["filter_condition"] not in seen_filters:
+                    products.append(query_geo_alternative)
+                    seen_filters.add(query_geo_alternative["filter_condition"])
+        products.sort(key=lambda item: len(item["product_name"]), reverse=True)
+        return products
+
+    def _identify_generation_filters(self, user_query: str) -> List[Dict[str, str]]:
+        patterns = [
+            (r"(?i)(?:G|Gen)\s*70|70\s*代", "70"),
+            (r"(?i)(?:G|Gen)\s*80|80\s*代", "80"),
+            (r"(?i)(?:G|Gen)\s*90|90\s*代", "90"),
+        ]
+        filters = []
+        for pattern, gen in patterns:
+            if re.search(pattern, user_query):
+                filters.append({
+                    "term": re.search(pattern, user_query).group(0),
+                    "table_name": "statshipmentboxai",
+                    "column_name": "PRODUCT_GEN",
+                    "value": gen,
+                    "filter_condition": f"s.PRODUCT_GEN = '{gen}'",
+                })
+        return filters
+
     def enrich_query_context(self, user_query: str) -> Dict[str, Any]:
         """
         为用户查询增强上下文
@@ -476,10 +733,15 @@ class TermService:
         context = {
             "original_query": user_query,
             "identified_terms": [],
+            "identified_products": [],
+            "generation_filters": [],
             "time_expressions": [],
             "column_mappings": [],
             "enriched_prompt": ""
         }
+
+        context["identified_products"] = self._identify_exact_products(user_query)
+        context["generation_filters"] = self._identify_generation_filters(user_query)
 
         # 1. 搜索所有可能的术语
         all_terms = db.search_terms("")  # 获取所有术语
@@ -502,7 +764,11 @@ class TermService:
                 context["identified_terms"].append(term_data)
 
                 # 对品牌系列类别，尝试捕获后面的型号数字
-                if category in self._SERIES_CATEGORIES:
+                if (
+                    category in self._SERIES_CATEGORIES
+                    and not context["identified_products"]
+                    and not context["generation_filters"]
+                ):
                     full_model_name = self._extract_model_suffix(user_query, match_end, term)
                     if full_model_name:
                         # 添加型号级别的信息到上下文
@@ -521,9 +787,9 @@ class TermService:
         # 2. 解析时间表达式
         for expr_rule in self.time_expressions:
             pattern = expr_rule["pattern"]
-            matches = re.findall(pattern, user_query)
+            matches = re.finditer(pattern, user_query)
             for match in matches:
-                parsed = self.parse_time_expression(match)
+                parsed = self.parse_time_expression(match.group(0))
                 if parsed:
                     context["time_expressions"].append(parsed)
 
@@ -542,6 +808,16 @@ class TermService:
             for model in context["identified_models"]:
                 prompt_parts.append(f"- {model['series']} 系列的具体型号: {model['full_name']}")
                 prompt_parts.append(f"  提示：匹配时请结合用户查询中的其他限定条件（如代次Gen、屏幕尺寸等）一起过滤")
+
+        if context["identified_products"]:
+            prompt_parts.append("\n识别到的完整产品型号：")
+            for product in context["identified_products"]:
+                prompt_parts.append(f"- {product['product_name']} -> {product['filter_condition']}")
+
+        if context["generation_filters"]:
+            prompt_parts.append("\n识别到的产品代次过滤：")
+            for gen_filter in context["generation_filters"]:
+                prompt_parts.append(f"- {gen_filter['term']} -> {gen_filter['filter_condition']}")
 
         if context["column_mappings"]:
             prompt_parts.append("\n数据库列映射：")

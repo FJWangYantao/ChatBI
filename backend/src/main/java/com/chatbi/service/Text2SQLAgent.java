@@ -1,8 +1,10 @@
 package com.chatbi.service;
 
+import com.chatbi.config.ExperimentProperties;
 import com.chatbi.config.ModelOptionsProvider;
 import com.chatbi.dto.CorrectionResult;
 import com.chatbi.factory.DynamicChatClientFactory;
+import com.chatbi.trace.TracedChatClientService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
@@ -11,6 +13,7 @@ import reactor.core.publisher.Flux;
 import com.chatbi.dto.SqlFetchResult;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -25,19 +28,25 @@ public class Text2SQLAgent {
     private final SQLCorrectionAgent sqlCorrectionAgent;
     private final DynamicJdbcTemplateProvider jdbcTemplateProvider;
     private final MCPKnowledgeService mcpKnowledgeService;
+    private final TracedChatClientService tracedChatClientService;
+    private final ExperimentProperties experimentProperties;
 
     public Text2SQLAgent(DynamicChatClientFactory chatClientFactory,
                          ModelOptionsProvider modelOptions,
                          ReadSchemaStructureService schemaService,
                          SQLCorrectionAgent sqlCorrectionAgent,
                          DynamicJdbcTemplateProvider jdbcTemplateProvider,
-                         MCPKnowledgeService mcpKnowledgeService) {
+                         MCPKnowledgeService mcpKnowledgeService,
+                         TracedChatClientService tracedChatClientService,
+                         ExperimentProperties experimentProperties) {
         this.chatClientFactory = chatClientFactory;
         this.modelOptions = modelOptions;
         this.schemaService = schemaService;
         this.sqlCorrectionAgent = sqlCorrectionAgent;
         this.jdbcTemplateProvider = jdbcTemplateProvider;
         this.mcpKnowledgeService = mcpKnowledgeService;
+        this.tracedChatClientService = tracedChatClientService;
+        this.experimentProperties = experimentProperties;
     }
 
     /**
@@ -67,15 +76,18 @@ public class Text2SQLAgent {
         StringBuilder sqlBuilder = new StringBuilder();
         try {
             // 使用 createChatClient 中设置的 defaultOptions（前端配置）
-            Flux<String> sqlFlux = chatClient.prompt()
-                    .user(systemPrompt)
-                    .stream()
-                    .content();
+            tracedChatClientService.stream("text2sql", systemPrompt, () -> {
+                Flux<String> sqlFlux = chatClient.prompt()
+                        .user(systemPrompt)
+                        .stream()
+                        .content();
 
-            sqlFlux.doOnNext(token -> {
-                sqlBuilder.append(token);
-                onSqlDelta.accept(token);
-            }).blockLast();
+                sqlFlux.doOnNext(token -> {
+                    sqlBuilder.append(token);
+                    onSqlDelta.accept(token);
+                }).blockLast();
+                return sqlBuilder.toString();
+            });
         } catch (Exception e) {
             log.error("[Text2SQLAgent] Streaming SQL generation failed: {}", e.getMessage(), e);
             return new SqlFetchResult(Collections.emptyList(), null);
@@ -88,8 +100,11 @@ public class Text2SQLAgent {
         }
 
         // 4. 纠错
-        CorrectionResult correctionResult = sqlCorrectionAgent.correctSQL(sql, dataQuery, null);
-        String finalSQL = correctionResult.getCorrectedSQL();
+        String finalSQL = sql;
+        if (experimentProperties.isEnableSqlCorrection()) {
+            CorrectionResult correctionResult = sqlCorrectionAgent.correctSQL(sql, dataQuery, null);
+            finalSQL = correctionResult.getCorrectedSQL();
+        }
         log.info("[Text2SQLAgent] Final SQL: {}", finalSQL);
 
         // 5. 执行
@@ -156,7 +171,7 @@ public class Text2SQLAgent {
             }
 
             log.info(termsLog.toString());
-            if (terms != null && !terms.isEmpty()) {
+            if (experimentProperties.isEnableMcpTerms() && terms != null && !terms.isEmpty()) {
                 promptBuilder.append("- 识别到的业务术语：\n");
                 for (Map<String, Object> term : terms) {
                     promptBuilder.append("  * ").append(term.get("term"))
@@ -165,6 +180,23 @@ public class Text2SQLAgent {
                     Object sqlHint = term.get("sql_hint");
                     if (sqlHint != null && !sqlHint.toString().isEmpty()) {
                         promptBuilder.append("    SQL提示：").append(sqlHint).append("\n");
+                    }
+                    String termName = String.valueOf(term.get("term"));
+                    String category = String.valueOf(term.get("category"));
+                    if ("代工厂".equals(category) || "ODM".equals(termName)) {
+                        promptBuilder.append("    SQL强制规则：代工厂查询统一使用 PRODUCT_PFVENDOR，不要使用 SITE。\n");
+                        promptBuilder.append("    SQL强制规则：如果问题包含各家ODM、每个ODM、所有ODM、by ODM 或 ODM分布/排名，SELECT 和 GROUP BY 必须包含 PRODUCT_PFVENDOR。\n");
+                    }
+                    if ("产品分类".equals(category) || "Consumer".equals(termName) || "NB".equals(termName)) {
+                        promptBuilder.append("    SQL强制规则：消费NB 统一使用 PRODUCT_CATEGORY = 'Consumer Notebook'，不要写 PRODUCT_CATEGORY = 'Consumer'。\n");
+                    }
+                    if ("地理区域".equals(category) || "GEO".equals(termName) || "NA".equals(termName) || "EMEA".equals(termName)
+                        || "AP".equals(termName) || "PRC".equals(termName) || "JP".equals(termName) || "AP India".equals(termName)) {
+                        promptBuilder.append("    SQL强制规则：GEO 只能使用数据库真实取值（NA、EMEA、AP、PRC、JP、AP India），不要写国家名。\n");
+                    }
+                    if ("排名".equals(termName) || "Ranking".equals(termName)) {
+                        promptBuilder.append("    SQL强制规则：只有用户明确要求“排名/排第几/rank/ranking”时，才输出 ranking 列，别名使用 ranking，不要使用 rank。\n");
+                        promptBuilder.append("    SQL强制规则：聚合后排名必须先用 CTE/子查询聚合，再在外层使用 ROW_NUMBER() 或 RANK()；如果用户问最大/最高/最好/top N/前N/list/是否存在，不要额外输出 ranking 列。\n");
                     }
                 }
 
@@ -198,7 +230,7 @@ public class Text2SQLAgent {
             // 识别到的具体产品型号
             @SuppressWarnings("unchecked")
             List<Map<String, Object>> models = (List<Map<String, Object>>) mcpContext.get("identified_models");
-            if (models != null && !models.isEmpty()) {
+            if (experimentProperties.isEnableMcpTerms() && models != null && !models.isEmpty()) {
                 promptBuilder.append("- 识别到的具体产品型号：\n");
                 for (Map<String, Object> model : models) {
                     String series = (String) model.get("series");
@@ -206,6 +238,39 @@ public class Text2SQLAgent {
                     promptBuilder.append("  * ").append(series).append(" 系列的具体型号: ").append(fullName).append("\n")
                         .append("    提示：匹配时请结合用户查询中的其他限定条件（如代次Gen、屏幕尺寸等）一起过滤\n");
                     log.info("识别到具体产品型号: {} (系列: {})", fullName, series);
+                }
+            }
+
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> exactProducts = (List<Map<String, Object>>) mcpContext.get("identified_products");
+            if (experimentProperties.isEnableMcpTerms() && exactProducts != null && !exactProducts.isEmpty()) {
+                promptBuilder.append("- 识别到的完整产品型号（强制优先使用）：\n");
+                for (Map<String, Object> product : exactProducts) {
+                    String productName = (String) product.get("product_name");
+                    String filterCondition = (String) product.get("filter_condition");
+                    String matchType = String.valueOf(product.getOrDefault("match_type", ""));
+                    promptBuilder.append("  * ").append(productName)
+                        .append(" → ").append(filterCondition).append("\n");
+                    if ("short_product_filter".equals(matchType)) {
+                        promptBuilder.append("    ⚠️ 请优先直接使用该推荐过滤条件，不要改写成 PRODUCT_NAME 精确等值匹配。\n");
+                    } else {
+                        promptBuilder.append("    ⚠️ 必须优先使用 PRODUCT_NAME 精确匹配；不要拆成 PRODUCT_SERIES + PRODUCT_SCREENSIZE + PRODUCT_GEN，除非用户明确要求按系列/代次/尺寸汇总。\n");
+                    }
+                    log.info("识别到完整产品型号: {} ({})", productName, filterCondition);
+                }
+            }
+
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> generationFilters = (List<Map<String, Object>>) mcpContext.get("generation_filters");
+            if (experimentProperties.isEnableMcpTerms() && generationFilters != null && !generationFilters.isEmpty()) {
+                promptBuilder.append("- 识别到的产品代次过滤（强制优先使用）：\n");
+                for (Map<String, Object> genFilter : generationFilters) {
+                    String term = (String) genFilter.get("term");
+                    String filterCondition = (String) genFilter.get("filter_condition");
+                    promptBuilder.append("  * ").append(term)
+                        .append(" → ").append(filterCondition).append("\n")
+                        .append("    ⚠️ G80/Gen80/80代 等表达在数据库中应写成 PRODUCT_GEN = '80'，不要写成 'G80' 或 'Gen80'。\n");
+                    log.info("识别到产品代次过滤: {} ({})", term, filterCondition);
                 }
             }
 
@@ -217,7 +282,7 @@ public class Text2SQLAgent {
             StringBuilder timeExprsLog = new StringBuilder();
             
             timeExprsLog.append("[MCP时间表达式解析]\n");
-            if (timeExprs != null && !timeExprs.isEmpty()) {
+            if (experimentProperties.isEnableMcpTime() && timeExprs != null && !timeExprs.isEmpty()) {
                 timeExprsLog.append("  总数: ").append(timeExprs.size()).append("\n");
                 for (int i = 0; i < timeExprs.size(); i++) {
                     Map<String, Object> expr = timeExprs.get(i);
@@ -240,12 +305,18 @@ public class Text2SQLAgent {
                     .append("\n  SQL条件: ").append(expr.get("sql_condition"))
                     .append("\n");
                 }
+                if (experimentProperties.isEnableMcpStrict()) {
+                    promptBuilder.append("  【强制】上方【时间表达式解析】给出的 SQL 条件必须原样用于 WHERE 子句，")
+                            .append("禁止改用 Year/Month 另行计算。\n")
+                            .append("  例如解析结果 `FiscalYear = 2023`，SQL 必须写 `WHERE FiscalYear = 2023`，")
+                            .append("禁止写 `WHERE Year = 2022 AND Month >= 4`。\n");
+                }
             }
 
             // 列映射
             @SuppressWarnings("unchecked")
             List<Map<String, Object>> mappings = (List<Map<String, Object>>) mcpContext.get("column_mappings");
-            if (mappings != null && !mappings.isEmpty()) {
+            if (experimentProperties.isEnableMcpColMapping() && mappings != null && !mappings.isEmpty()) {
                 promptBuilder.append("- 数据库列映射（请优先使用精确值匹配）：\n");
                 for (Map<String, Object> mapping : mappings) {
                     @SuppressWarnings("unchecked")
@@ -259,6 +330,7 @@ public class Text2SQLAgent {
                             String tableName = (String) colMapping.get("table_name");
                             String columnName = (String) colMapping.get("column_name");
                             String description = (String) colMapping.get("description");
+                            String filterCondition = (String) colMapping.get("filter_condition");
                             @SuppressWarnings("unchecked")
                             List<String> sampleValues = (List<String>) colMapping.get("sample_values");
                             log.info("列映射详情: {} → {}.{}, 样本值数量={}", 
@@ -275,7 +347,13 @@ public class Text2SQLAgent {
                                 promptBuilder.append("\n    精确值示例: ");
                                 promptBuilder.append(String.join(", ", sampleValues.stream()
                                     .map(v -> "'" + v + "'").toList()));
-                                promptBuilder.append("\n    ⚠️ 请使用精确匹配（= 或 IN），避免使用 LIKE 模糊匹配");
+                            }
+
+                            if (filterCondition != null && !filterCondition.isEmpty()) {
+                                promptBuilder.append("\n    推荐过滤条件: ").append(filterCondition);
+                                promptBuilder.append("\n    ⚠️ 请优先直接使用该推荐过滤条件，不要改写为术语名称本身");
+                            } else if (sampleValues != null && !sampleValues.isEmpty()) {
+                                promptBuilder.append("\n    ⚠️ 优先使用精确匹配（= 或 IN）；如果精确值示例中多个值都包含某个共同关键词（如 'Consumer Notebook'、'Commercial Notebook' 都包含 'Notebook'），且无法枚举全部子类别时，可以使用 LIKE '%keyword%' 匹配");
                             }
                             promptBuilder.append("\n");
                         }
@@ -288,7 +366,9 @@ public class Text2SQLAgent {
         }
 
         // 数据库结构
-        promptBuilder.append("数据库结构：\n").append(schemaInfo).append("\n\n");
+        if (experimentProperties.isEnableSchemaContext()) {
+            promptBuilder.append("数据库结构：\n").append(schemaInfo).append("\n\n");
+        }
 
         // 要求
         promptBuilder.append("""
@@ -304,7 +384,9 @@ public class Text2SQLAgent {
                ⚠️ 不要使用 SELECT * 或选择大量无关字段
                ⚠️ 时间字段二选一：如果用户提到"财年/FY"，只选 FiscalYear/FiscalMonth/FiscalQuarter；否则只选 Year/Month/Quarter
                ⚠️ 禁止同时选择 Year/Month 和 FiscalYear/FiscalMonth，这是冗余的
+               ⚠️ 如果 WHERE 已经限定单一年份/财年（如 FiscalYear = 2024），且用户只问"每月/每个财月"，不要再 SELECT/GROUP BY 该固定年份字段；除非用户明确要求跨年对比或 FY23/24 等多年份
             3. 过滤条件优先级（严格遵守）：
+               - 如果 MCP 提供了“推荐过滤条件”，必须优先直接使用该条件
                - 如果 MCP 提供了精确值示例，【必须使用精确值示例中的值】，【禁止使用术语名称本身】
                - 示例1：MCP显示 "IPPro5 → PRODUCT_SERIES 精确值: 'IdeaPad Pro 5'"
                  ✅ 正确：WHERE PRODUCT_SERIES = 'IdeaPad Pro 5'
@@ -313,6 +395,7 @@ public class Text2SQLAgent {
                  ✅ 正确：WHERE PRODUCT_SERIES = 'IdeaPad Slim 3'
                  ❌ 错误：WHERE PRODUCT_SERIES = 'S3'
                - 只有在 MCP 未提供精确值时，才可以使用 LIKE 模糊匹配
+               - 【例外】如果精确值示例中多个值包含共同关键词（如 'Consumer Notebook'、'Commercial Notebook' 都含 'Notebook'），且无法枚举全部子类别，应使用 LIKE '%Notebook%' 而非 = 'Notebook'
                - 【禁止】同时使用精确匹配和LIKE：WHERE (PRODUCT_SERIES = 'IdeaPad Slim 3' OR PRODUCT_NAME LIKE '%S3%')
             4. 时间范围解析规则：
                - 自然年月范围要按用户字面时间精确过滤。例如“2023年3月到2024年4月”表示 2023-03-01 至 2024-04-30：
@@ -346,6 +429,13 @@ public class Text2SQLAgent {
      * @return 增强后的上下文，如果 MCP 不可用则返回 null
      */
     private Map<String, Object> tryEnrichWithMCP(String dataQuery) {
+        if (!experimentProperties.isEnableMcpTerms()
+                && !experimentProperties.isEnableMcpTime()
+                && !experimentProperties.isEnableMcpColMapping()
+                && !experimentProperties.isEnableMcpStrict()) {
+            log.info("[Text2SQLAgent] MCP 实验开关全关，跳过上下文增强");
+            return null;
+        }
         try {
             // 检查 MCP 服务健康状态
             if (!mcpKnowledgeService.isHealthy()) {
@@ -359,9 +449,10 @@ public class Text2SQLAgent {
             long duration = System.currentTimeMillis() - startTime;
 
             if (context != null && !context.isEmpty()) {
-                context.put("mcp_available", true);
+                Map<String, Object> mutableContext = new HashMap<>(context);
+                mutableContext.put("mcp_available", true);
                 log.info("[Text2SQLAgent] MCP 上下文增强成功，耗时 {}ms", duration);
-                return context;
+                return mutableContext;
             } else {
                 log.warn("[Text2SQLAgent] MCP 返回空上下文");
                 return null;

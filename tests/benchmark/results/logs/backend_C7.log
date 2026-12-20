@@ -1,0 +1,1244 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------< com.chatbi:chatbi-backend >----------------------
+[INFO] Building ChatBI Backend 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:3.3.0:run (default-cli) > test-compile @ chatbi-backend >>>
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ chatbi-backend ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ chatbi-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ chatbi-backend ---
+[INFO] skip non existing resourceDirectory C:\Users\WYT\Desktop\ChatBI\backend\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ chatbi-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] <<< spring-boot:3.3.0:run (default-cli) < test-compile @ chatbi-backend <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:3.3.0:run (default-cli) @ chatbi-backend ---
+[INFO] Attaching agents: []
+21:44:17,884 |-INFO in ch.qos.logback.classic.LoggerContext[default] - This is logback-classic version 1.5.6
+21:44:17,884 |-INFO in ch.qos.logback.classic.util.ContextInitializer@4e9af347 - Here is a list of configurators discovered as a service, by rank: 
+21:44:17,884 |-INFO in ch.qos.logback.classic.util.ContextInitializer@4e9af347 -   org.springframework.boot.logging.logback.RootLogLevelConfigurator
+21:44:17,884 |-INFO in ch.qos.logback.classic.util.ContextInitializer@4e9af347 - They will be invoked in order until ExecutionStatus.DO_NOT_INVOKE_NEXT_IF_ANY is returned.
+21:44:17,884 |-INFO in ch.qos.logback.classic.util.ContextInitializer@4e9af347 - Constructed configurator of type class org.springframework.boot.logging.logback.RootLogLevelConfigurator
+21:44:17,900 |-INFO in ch.qos.logback.classic.util.ContextInitializer@4e9af347 - org.springframework.boot.logging.logback.RootLogLevelConfigurator.configure() call lasted 0 milliseconds. ExecutionStatus=INVOKE_NEXT_IF_ANY
+21:44:17,900 |-INFO in ch.qos.logback.classic.util.ContextInitializer@4e9af347 - Trying to configure with ch.qos.logback.classic.joran.SerializedModelConfigurator
+21:44:17,900 |-INFO in ch.qos.logback.classic.util.ContextInitializer@4e9af347 - Constructed configurator of type class ch.qos.logback.classic.joran.SerializedModelConfigurator
+21:44:17,900 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.scmo]
+21:44:17,900 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback.scmo]
+21:44:17,900 |-INFO in ch.qos.logback.classic.util.ContextInitializer@4e9af347 - ch.qos.logback.classic.joran.SerializedModelConfigurator.configure() call lasted 0 milliseconds. ExecutionStatus=INVOKE_NEXT_IF_ANY
+21:44:17,900 |-INFO in ch.qos.logback.classic.util.ContextInitializer@4e9af347 - Trying to configure with ch.qos.logback.classic.util.DefaultJoranConfigurator
+21:44:17,900 |-INFO in ch.qos.logback.classic.util.ContextInitializer@4e9af347 - Constructed configurator of type class ch.qos.logback.classic.util.DefaultJoranConfigurator
+21:44:17,900 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.xml]
+21:44:17,900 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback.xml]
+21:44:17,900 |-INFO in ch.qos.logback.classic.util.ContextInitializer@4e9af347 - ch.qos.logback.classic.util.DefaultJoranConfigurator.configure() call lasted 0 milliseconds. ExecutionStatus=INVOKE_NEXT_IF_ANY
+21:44:17,900 |-INFO in ch.qos.logback.classic.util.ContextInitializer@4e9af347 - Trying to configure with ch.qos.logback.classic.BasicConfigurator
+21:44:17,908 |-INFO in ch.qos.logback.classic.util.ContextInitializer@4e9af347 - Constructed configurator of type class ch.qos.logback.classic.BasicConfigurator
+21:44:17,908 |-INFO in ch.qos.logback.classic.BasicConfigurator@726f1af - Setting up default configuration.
+21:44:17,917 |-INFO in ch.qos.logback.classic.util.ContextInitializer@4e9af347 - ch.qos.logback.classic.BasicConfigurator.configure() call lasted 9 milliseconds. ExecutionStatus=NEUTRAL
+21:44:18,387 |-INFO in ch.qos.logback.core.joran.util.ConfigurationWatchListUtil@33455427 - Adding [jar:file:/C:/Users/WYT/.m2/repository/org/springframework/boot/spring-boot/3.3.0/spring-boot-3.3.0.jar!/org/springframework/boot/logging/logback/defaults.xml] to configuration watch list.
+21:44:18,387 |-INFO in ch.qos.logback.core.joran.spi.ConfigurationWatchList@457f1474 - URL [jar:file:/C:/Users/WYT/.m2/repository/org/springframework/boot/spring-boot/3.3.0/spring-boot-3.3.0.jar!/org/springframework/boot/logging/logback/defaults.xml] is not of type file
+21:44:18,387 |-INFO in ch.qos.logback.core.joran.action.ConversionRuleAction - registering conversion word applicationName with class [org.springframework.boot.logging.logback.ApplicationNameConverter]
+21:44:18,387 |-INFO in ch.qos.logback.core.joran.action.ConversionRuleAction - registering conversion word clr with class [org.springframework.boot.logging.logback.ColorConverter]
+21:44:18,387 |-INFO in ch.qos.logback.core.joran.action.ConversionRuleAction - registering conversion word correlationId with class [org.springframework.boot.logging.logback.CorrelationIdConverter]
+21:44:18,387 |-INFO in ch.qos.logback.core.joran.action.ConversionRuleAction - registering conversion word wex with class [org.springframework.boot.logging.logback.WhitespaceThrowableProxyConverter]
+21:44:18,387 |-INFO in ch.qos.logback.core.joran.action.ConversionRuleAction - registering conversion word wEx with class [org.springframework.boot.logging.logback.ExtendedWhitespaceThrowableProxyConverter]
+21:44:18,395 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.apache.catalina.startup.DigesterFactory] to ERROR
+21:44:18,395 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@5ce6c757 - Propagating ERROR level on Logger[org.apache.catalina.startup.DigesterFactory] onto the JUL framework
+21:44:18,395 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.apache.catalina.util.LifecycleBase] to ERROR
+21:44:18,395 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@5ce6c757 - Propagating ERROR level on Logger[org.apache.catalina.util.LifecycleBase] onto the JUL framework
+21:44:18,395 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.apache.coyote.http11.Http11NioProtocol] to WARN
+21:44:18,395 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@5ce6c757 - Propagating WARN level on Logger[org.apache.coyote.http11.Http11NioProtocol] onto the JUL framework
+21:44:18,395 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.apache.sshd.common.util.SecurityUtils] to WARN
+21:44:18,395 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@5ce6c757 - Propagating WARN level on Logger[org.apache.sshd.common.util.SecurityUtils] onto the JUL framework
+21:44:18,395 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.apache.tomcat.util.net.NioSelectorPool] to WARN
+21:44:18,395 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@5ce6c757 - Propagating WARN level on Logger[org.apache.tomcat.util.net.NioSelectorPool] onto the JUL framework
+21:44:18,395 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.eclipse.jetty.util.component.AbstractLifeCycle] to ERROR
+21:44:18,395 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@5ce6c757 - Propagating ERROR level on Logger[org.eclipse.jetty.util.component.AbstractLifeCycle] onto the JUL framework
+21:44:18,395 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.hibernate.validator.internal.util.Version] to WARN
+21:44:18,395 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@5ce6c757 - Propagating WARN level on Logger[org.hibernate.validator.internal.util.Version] onto the JUL framework
+21:44:18,395 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.springframework.boot.actuate.endpoint.jmx] to WARN
+21:44:18,395 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@5ce6c757 - Propagating WARN level on Logger[org.springframework.boot.actuate.endpoint.jmx] onto the JUL framework
+21:44:18,395 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [CONSOLE]
+21:44:18,395 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.ConsoleAppender]
+21:44:18,395 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+21:44:18,411 |-WARN in ch.qos.logback.core.model.processor.AppenderModelHandler - Appender named [FILE] not referenced. Skipping further processing.
+21:44:18,411 |-WARN in ch.qos.logback.core.model.processor.AppenderModelHandler - Appender named [ERROR_FILE] not referenced. Skipping further processing.
+21:44:18,411 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [AGENT_FILE]
+21:44:18,411 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+21:44:18,411 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1820192493 - No compression will be used
+21:44:18,411 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1820192493 - Will use the pattern logs/agents/agent-workflow.%d{yyyy-MM-dd}.log for the active file
+21:44:18,427 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - The date pattern is 'yyyy-MM-dd' from file name pattern 'logs/agents/agent-workflow.%d{yyyy-MM-dd}.log'.
+21:44:18,427 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Roll-over at midnight.
+21:44:18,436 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Setting initial period to 2026-05-08T13:44:10.684Z
+21:44:18,436 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+21:44:18,436 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[AGENT_FILE] - Active log file name: logs/agents/agent-workflow.log
+21:44:18,436 |-INFO in ch.qos.logback.core.rolling.RollingFileAppender[AGENT_FILE] - File property is set to [logs/agents/agent-workflow.log]
+21:44:18,436 |-INFO in ch.qos.logback.classic.model.processor.RootLoggerModelHandler - Setting level of ROOT logger to INFO
+21:44:18,436 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@5ce6c757 - Propagating INFO level on Logger[ROOT] onto the JUL framework
+21:44:18,436 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [CONSOLE] to Logger[ROOT]
+21:44:18,436 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [com.chatbi] to INFO
+21:44:18,436 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@5ce6c757 - Propagating INFO level on Logger[com.chatbi] onto the JUL framework
+21:44:18,436 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [com.chatbi.service.PlanningAgent] to INFO
+21:44:18,436 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@5ce6c757 - Propagating INFO level on Logger[com.chatbi.service.PlanningAgent] onto the JUL framework
+21:44:18,436 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting additivity of logger [com.chatbi.service.PlanningAgent] to false
+21:44:18,436 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [AGENT_FILE] to Logger[com.chatbi.service.PlanningAgent]
+21:44:18,436 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [CONSOLE] to Logger[com.chatbi.service.PlanningAgent]
+21:44:18,436 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [com.chatbi.service.CodeAgent] to INFO
+21:44:18,436 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@5ce6c757 - Propagating INFO level on Logger[com.chatbi.service.CodeAgent] onto the JUL framework
+21:44:18,436 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting additivity of logger [com.chatbi.service.CodeAgent] to false
+21:44:18,436 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [AGENT_FILE] to Logger[com.chatbi.service.CodeAgent]
+21:44:18,436 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [CONSOLE] to Logger[com.chatbi.service.CodeAgent]
+21:44:18,436 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [com.chatbi.service.FormattingAgent] to INFO
+21:44:18,436 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@5ce6c757 - Propagating INFO level on Logger[com.chatbi.service.FormattingAgent] onto the JUL framework
+21:44:18,436 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting additivity of logger [com.chatbi.service.FormattingAgent] to false
+21:44:18,436 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [AGENT_FILE] to Logger[com.chatbi.service.FormattingAgent]
+21:44:18,436 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [CONSOLE] to Logger[com.chatbi.service.FormattingAgent]
+21:44:18,436 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [com.chatbi.service.Text2SQLAgent] to INFO
+21:44:18,436 |-INFO in ch.qos.logback.classic.jul.LevelChangePropagator@5ce6c757 - Propagating INFO level on Logger[com.chatbi.service.Text2SQLAgent] onto the JUL framework
+21:44:18,436 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting additivity of logger [com.chatbi.service.Text2SQLAgent] to false
+21:44:18,436 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [AGENT_FILE] to Logger[com.chatbi.service.Text2SQLAgent]
+21:44:18,436 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [CONSOLE] to Logger[com.chatbi.service.Text2SQLAgent]
+21:44:18,436 |-INFO in ch.qos.logback.core.model.processor.DefaultProcessor@75006b29 - End of configuration.
+21:44:18,436 |-INFO in org.springframework.boot.logging.logback.SpringBootJoranConfigurator@48e11d49 - Registering current configuration as safe fallback point
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.0)
+
+2026-05-08 21:44:18.521 [restartedMain] [] INFO  com.chatbi.ChatBiApplication - Starting ChatBiApplication using Java 17.0.12 with PID 23888 (C:\Users\WYT\Desktop\ChatBI\backend\target\classes started by WYT in C:\Users\WYT\Desktop\ChatBI\backend)
+2026-05-08 21:44:18.521 [restartedMain] [] INFO  com.chatbi.ChatBiApplication - No active profile set, falling back to 1 default profile: "default"
+2026-05-08 21:44:18.744 [restartedMain] [] INFO  o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor - Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2026-05-08 21:44:18.744 [restartedMain] [] INFO  o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor - For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2026-05-08 21:44:19.881 [restartedMain] [] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2026-05-08 21:44:19.894 [restartedMain] [] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-05-08 21:44:19.894 [restartedMain] [] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.24]
+2026-05-08 21:44:19.937 [restartedMain] [] INFO  o.a.c.c.C.[.[localhost].[/api] - Initializing Spring embedded WebApplicationContext
+2026-05-08 21:44:19.939 [restartedMain] [] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1193 ms
+2026-05-08 21:44:20.039 [restartedMain] [] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-05-08 21:44:20.161 [restartedMain] [] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@5a5601de
+2026-05-08 21:44:20.164 [restartedMain] [] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-05-08 21:44:20.227 [restartedMain] [] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Starting...
+2026-05-08 21:44:20.227 [restartedMain] [] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-2 - Added connection com.mysql.cj.jdbc.ConnectionImpl@2786994b
+2026-05-08 21:44:20.227 [restartedMain] [] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Start completed.
+2026-05-08 21:44:20.303 [restartedMain] [] INFO  com.chatbi.service.NERService - NER Service initialized (model service + LLM fallback + MCP validation)
+2026-05-08 21:44:20.310 [restartedMain] [] INFO  c.c.s.e.PromptEnhancementManager - 初始化 PromptEnhancementManager，加载 5 个增强器
+2026-05-08 21:44:20.546 [restartedMain] [] INFO  com.chatbi.service.PlanningAgent - [PlanningAgent] 已注册工具: [sandbox_info, fix_code, validate_code, query_database, dispatch_parallel_tasks, execute_code]
+2026-05-08 21:44:20.570 [restartedMain] [] INFO  com.chatbi.config.AsyncConfig - [AsyncConfig] SSE 线程池已初始化 - 核心线程: 4, 最大线程: 16
+2026-05-08 21:44:20.600 [restartedMain] [] INFO  com.chatbi.config.AsyncConfig - [AsyncConfig] LLM 线程池已初始化 - 核心线程: 10, 最大线程: 50, 队列容量: 100
+2026-05-08 21:44:20.872 [restartedMain] [] INFO  o.s.b.d.a.OptionalLiveReloadServer - LiveReload server is running on port 35729
+2026-05-08 21:44:20.893 [restartedMain] [] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 8080 (http) with context path '/api'
+2026-05-08 21:44:20.905 [restartedMain] [] INFO  com.chatbi.ChatBiApplication - Started ChatBiApplication in 2.834 seconds (process running for 3.187)
+=====================================
+ChatBI 后端启动成功！
+访问地址: http://localhost:8080/api
+=====================================
+
+2026-05-08 21:44:22.621 [http-nio-8080-exec-1] [] INFO  o.a.c.c.C.[.[localhost].[/api] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-05-08 21:44:22.621 [http-nio-8080-exec-1] [] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-05-08 21:44:22.621 [http-nio-8080-exec-1] [] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 0 ms
+2026-05-08 21:44:23.175 [sse-1] [6a7fd09c] INFO  c.chatbi.controller.ChatController - [ChatController] 异步线程中恢复LLM配置: Provider=deepseek, Model=deepseek-v4-flash
+2026-05-08 21:44:23.200 [sse-1] [6a7fd09c] INFO  c.chatbi.service.ConversationService - Created new conversation: conv_1778247863175_8976
+2026-05-08 21:44:23.224 [sse-1] [6a7fd09c] INFO  c.chatbi.service.ConversationService - 消息已保存: messageId=msg_1778247863218_8179, conversationId=conv_1778247863175_8976
+2026-05-08 21:44:23.224 [sse-1] [6a7fd09c] INFO  c.chatbi.service.ChatStreamService - [QueryMode] ========== 开始处理查数模式 ==========
+2026-05-08 21:44:23.224 [sse-1] [6a7fd09c] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 查询: 2024年4月所有产品的出货量一共多少？
+2026-05-08 21:44:23.224 [sse-1] [6a7fd09c] INFO  c.chatbi.service.ChatStreamService - [QueryMode] ConversationId: conv_1778247863175_8976
+2026-05-08 21:44:23.233 [sse-1] [6a7fd09c] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 开始获取数据库 Schema
+2026-05-08 21:44:23.246 [sse-2] [85fa0601] INFO  c.chatbi.controller.ChatController - [ChatController] 异步线程中恢复LLM配置: Provider=deepseek, Model=deepseek-v4-flash
+2026-05-08 21:44:23.246 [sse-1] [6a7fd09c] INFO  c.c.s.ReadSchemaStructureService - Schema 缓存未命中，从数据库读取, dataSourceId=4
+2026-05-08 21:44:23.249 [sse-2] [85fa0601] INFO  c.chatbi.service.ConversationService - Created new conversation: conv_1778247863246_5795
+2026-05-08 21:44:23.254 [sse-1] [6a7fd09c] INFO  c.c.service.DynamicDataSourceService - 创建数据源: name=出货数据, url=jdbc:mysql://localhost:3306/shipment_data?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+2026-05-08 21:44:23.257 [sse-1] [6a7fd09c] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-3 - Starting...
+2026-05-08 21:44:23.259 [sse-2] [85fa0601] INFO  c.chatbi.service.ConversationService - 消息已保存: messageId=msg_1778247863254_5485, conversationId=conv_1778247863246_5795
+2026-05-08 21:44:23.259 [sse-2] [85fa0601] INFO  c.chatbi.service.ChatStreamService - [QueryMode] ========== 开始处理查数模式 ==========
+2026-05-08 21:44:23.259 [sse-2] [85fa0601] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 查询: 23财年消费NB 后半年一共出了多少货？
+2026-05-08 21:44:23.259 [sse-2] [85fa0601] INFO  c.chatbi.service.ChatStreamService - [QueryMode] ConversationId: conv_1778247863246_5795
+2026-05-08 21:44:23.259 [sse-2] [85fa0601] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 开始获取数据库 Schema
+2026-05-08 21:44:23.263 [sse-1] [6a7fd09c] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-3 - Added connection com.mysql.cj.jdbc.ConnectionImpl@3542296f
+2026-05-08 21:44:23.264 [sse-1] [6a7fd09c] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-3 - Start completed.
+2026-05-08 21:44:23.264 [sse-1] [6a7fd09c] INFO  c.c.s.DynamicJdbcTemplateProvider - 为数据源 4 创建 JdbcTemplate
+2026-05-08 21:44:23.349 [sse-2] [85fa0601] INFO  c.chatbi.service.ChatStreamService - [QueryMode] Schema 获取成功，长度: 3806
+2026-05-08 21:44:23.349 [sse-1] [6a7fd09c] INFO  c.chatbi.service.ChatStreamService - [QueryMode] Schema 获取成功，长度: 3806
+2026-05-08 21:44:23.352 [sse-3] [b016e53e] INFO  c.chatbi.controller.ChatController - [ChatController] 异步线程中恢复LLM配置: Provider=deepseek, Model=deepseek-v4-flash
+2026-05-08 21:44:23.355 [sse-3] [b016e53e] INFO  c.chatbi.service.ConversationService - Created new conversation: conv_1778247863352_5992
+2026-05-08 21:44:23.362 [sse-3] [b016e53e] INFO  c.chatbi.service.ConversationService - 消息已保存: messageId=msg_1778247863359_4502, conversationId=conv_1778247863352_5992
+2026-05-08 21:44:23.362 [sse-3] [b016e53e] INFO  c.chatbi.service.ChatStreamService - [QueryMode] ========== 开始处理查数模式 ==========
+2026-05-08 21:44:23.362 [sse-3] [b016e53e] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 查询: FY23全年所有产品的出货量
+2026-05-08 21:44:23.362 [sse-3] [b016e53e] INFO  c.chatbi.service.ChatStreamService - [QueryMode] ConversationId: conv_1778247863352_5992
+2026-05-08 21:44:23.363 [sse-3] [b016e53e] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 开始获取数据库 Schema
+2026-05-08 21:44:23.363 [sse-3] [b016e53e] INFO  c.chatbi.service.ChatStreamService - [QueryMode] Schema 获取成功，长度: 3806
+2026-05-08 21:44:23.682 [sse-3] [b016e53e] INFO  c.chatbi.service.MCPKnowledgeService - MCP 上下文增强成功，识别到 3 个术语
+2026-05-08 21:44:23.682 [sse-3] [b016e53e] INFO  com.chatbi.service.Text2SQLAgent - [Text2SQLAgent] MCP 上下文增强成功，耗时 208ms
+2026-05-08 21:44:23.682 [sse-2] [85fa0601] INFO  c.chatbi.service.MCPKnowledgeService - MCP 上下文增强成功，识别到 6 个术语
+2026-05-08 21:44:23.682 [sse-3] [b016e53e] INFO  com.chatbi.service.Text2SQLAgent - 进入MCP增强
+2026-05-08 21:44:23.682 [sse-2] [85fa0601] INFO  com.chatbi.service.Text2SQLAgent - [Text2SQLAgent] MCP 上下文增强成功，耗时 207ms
+2026-05-08 21:44:23.682 [sse-3] [b016e53e] INFO  com.chatbi.service.Text2SQLAgent - [MCP术语识别]
+  总数: 3
+  1. 出货量 (指标)
+     定义: 产品出货的数量（台数），衡量产品发货规模的核心指标
+  2. Vol (指标)
+     定义: Volume的缩写，即出货量/销量
+  3. FY (时间)
+     定义: Fiscal Year，财年。联想财年从每年4月1日开始到次年3月31日结束。如FY23指2023年4月1日至2024年3月31日
+
+2026-05-08 21:44:23.682 [sse-2] [85fa0601] INFO  com.chatbi.service.Text2SQLAgent - 进入MCP增强
+2026-05-08 21:44:23.682 [sse-2] [85fa0601] INFO  com.chatbi.service.Text2SQLAgent - [MCP术语识别]
+  总数: 6
+  1. 出货量 (指标)
+     定义: 产品出货的数量（台数），衡量产品发货规模的核心指标
+  2. FY (时间)
+     定义: Fiscal Year，财年。联想财年从每年4月1日开始到次年3月31日结束。如FY23指2023年4月1日至2024年3月31日
+  3. 下半年 (时间)
+     定义: 财年或自然年的后两个季度。财年下半年=FQ3+FQ4(10-3月)，自然年下半年=7-12月
+  4. NB (产品)
+     定义: Notebook，笔记本电脑
+  5. 消费NB (产品)
+     定义: Consumer Notebook，面向消费者的笔记本电脑产品线
+  6. Consumer (产品分类)
+     定义: 消费产品线，面向个人消费者
+
+2026-05-08 21:44:23.682 [sse-3] [b016e53e] INFO  com.chatbi.service.Text2SQLAgent - [MCP时间表达式解析]
+  总数: 34
+  1. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  2. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  3. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  4. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  5. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  6. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  7. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  8. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  9. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  10. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  11. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  12. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  13. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  14. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  15. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  16. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  17. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  18. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  19. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  20. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  21. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  22. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  23. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  24. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  25. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  26. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  27. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  28. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  29. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  30. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  31. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  32. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  33. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  34. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+
+2026-05-08 21:44:23.682 [sse-3] [b016e53e] INFO  com.chatbi.service.Text2SQLAgent - 列映射详情: 出货量 → statshipmentboxai.Volume, 样本值数量=3
+2026-05-08 21:44:23.682 [sse-2] [85fa0601] INFO  com.chatbi.service.Text2SQLAgent - [MCP时间表达式解析]
+  总数: 34
+  1. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  2. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  3. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  4. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  5. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  6. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  7. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  8. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  9. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  10. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  11. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  12. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  13. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  14. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  15. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  16. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  17. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  18. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  19. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  20. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  21. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  22. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  23. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  24. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  25. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  26. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  27. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  28. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  29. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  30. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  31. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  32. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  33. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  34. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+
+2026-05-08 21:44:23.682 [sse-2] [85fa0601] INFO  com.chatbi.service.Text2SQLAgent - 列映射详情: 出货量 → statshipmentboxai.Volume, 样本值数量=3
+2026-05-08 21:44:23.682 [sse-2] [85fa0601] INFO  com.chatbi.service.Text2SQLAgent - 列映射详情: NB → statshipmentboxai.PRODUCT_CATEGORY, 样本值数量=2
+2026-05-08 21:44:23.682 [sse-3] [b016e53e] INFO  com.chatbi.service.Text2SQLAgent - 列映射完成
+2026-05-08 21:44:23.682 [sse-2] [85fa0601] INFO  com.chatbi.service.Text2SQLAgent - 列映射详情: 消费NB → statshipmentboxai.PRODUCT_CATEGORY, 样本值数量=1
+2026-05-08 21:44:23.682 [sse-2] [85fa0601] INFO  com.chatbi.service.Text2SQLAgent - 列映射完成
+2026-05-08 21:44:23.682 [sse-3] [b016e53e] INFO  c.chatbi.service.ChatStreamService - [QueryMode] Prompt 构建完成（含 MCP 增强），实际Prompt:
+ 你是一个数据库专家。为了回答用户的分析问题，请生成一条 SQL 语句查询必要的数据。
+
+用户需求：FY23全年所有产品的出货量
+
+【业务上下文增强】
+- 识别到的业务术语：
+  * 出货量：产品出货的数量（台数），衡量产品发货规模的核心指标
+  * Vol：Volume的缩写，即出货量/销量
+  * FY：Fiscal Year，财年。联想财年从每年4月1日开始到次年3月31日结束。如FY23指2023年4月1日至2024年3月31日
+    SQL提示：FY23/24 或 FY23&24 表示 FiscalYear IN (2023, 2024)，不是只取 FY23。FY23Q2 与 FY22 对比时，如果 FY22 未写季度但前一侧写了 Q2，应继承同一季度，即比较 FY23Q2 和 FY22Q2。
+- 时间表达式解析：
+  1. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  2. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  3. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  4. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  5. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  6. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  7. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  8. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  9. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  10. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  11. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  12. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  13. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  14. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  15. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  16. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  17. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  18. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  19. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  20. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  21. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  22. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  23. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  24. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  25. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  26. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  27. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  28. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  29. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  30. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  31. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  32. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  33. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  34. FY23 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  【强制】上方【时间表达式解析】给出的 SQL 条件必须原样用于 WHERE 子句，禁止改用 Year/Month 另行计算。
+  例如解析结果 `FiscalYear = 2023`，SQL 必须写 `WHERE FiscalYear = 2023`，禁止写 `WHERE Year = 2022 AND Month >= 4`。
+- 数据库列映射（请优先使用精确值匹配）：
+  * 出货量 → statshipmentboxai.Volume (产品出货数量，单位：台)
+    精确值示例: '1000', '5000', '200'
+    ⚠️ 优先使用精确匹配（= 或 IN）；如果精确值示例中多个值都包含某个共同关键词（如 'Consumer Notebook'、'Commercial Notebook' 都包含 'Notebook'），且无法枚举全部子类别时，可以使用 LIKE '%keyword%' 匹配
+
+数据库结构：
+数据库结构 (MySQL):
+数据库: shipment_data
+
+表: demo_order_items
+  - item_id INT(10) [PK] NOT NULL
+  - order_id INT(10) NOT NULL
+  - product_id INT(10) NOT NULL
+  - quantity INT(10) NOT NULL
+  - unit_price DECIMAL(10) NOT NULL
+  - amount DECIMAL(12) NOT NULL
+  关联关系:
+    demo_order_items.order_id -> demo_orders.order_id
+    demo_order_items.product_id -> demo_products.product_id
+
+表: demo_orders
+  - order_id INT(10) [PK] NOT NULL
+  - user_id INT(10) NOT NULL
+  - order_date DATE(10) NOT NULL
+  - total_amount DECIMAL(12) NOT NULL
+  - status VARCHAR(20) NOT NULL
+  - region VARCHAR(20) NOT NULL
+  关联关系:
+    demo_orders.user_id -> demo_users.user_id
+
+表: demo_products
+  - product_id INT(10) [PK] NOT NULL
+  - product_name VARCHAR(80) NOT NULL
+  - category VARCHAR(30) NOT NULL
+  - brand VARCHAR(30) NOT NULL
+  - price DECIMAL(10) NOT NULL
+  - popularity DECIMAL(4) NOT NULL
+
+表: demo_users
+  - user_id INT(10) [PK] NOT NULL
+  - user_name VARCHAR(50) NOT NULL
+  - gender VARCHAR(10) NOT NULL
+  - age INT(10) NOT NULL
+  - region VARCHAR(20) NOT NULL
+  - register_date DATE(10) NOT NULL
+
+表: dim_product_lifecycle
+  - PRODUCT_NAME VARCHAR(255) [PK] NOT NULL
+  - PN VARCHAR(100)
+  - SS_FiscalYear INT(10) NOT NULL
+  - SS_FiscalMonth INT(10) NOT NULL
+  - SS_FiscalQuarter INT(10) NOT NULL
+  - EOL_FiscalYear INT(10)
+  - EOL_FiscalMonth INT(10)
+  - EOL_FiscalQuarter INT(10)
+
+表: statshipmentboxai (出货量统计表)
+  - id INT(10) [PK] NOT NULL -- 自增主键
+  - GEO VARCHAR(100) NOT NULL -- 地理区域
+  - SITE VARCHAR(100) -- 站点
+  - PN VARCHAR(100) NOT NULL -- 产品编号
+  - PRODUCT_ID INT(10) NOT NULL -- 产品ID
+  - PRODUCT_NAME VARCHAR(255) NOT NULL -- 产品名称
+  - PRODUCT_GEN VARCHAR(50) -- 产品代数
+  - PRODUCT_BRAND VARCHAR(100) -- 产品品牌
+  - PRODUCT_SERIES VARCHAR(100) -- 产品系列
+  - PRODUCT_CATEGORY VARCHAR(100) -- 产品类别
+  - PRODUCT_CATEGORYSUB VARCHAR(100) -- 产品子类别
+  - PRODUCT_PFVENDOR VARCHAR(100) -- 平台供应商
+  - PRODUCT_PFINFO VARCHAR(255) -- 平台信息
+  - PRODUCT_SCREENSIZE VARCHAR(50) -- 屏幕尺寸
+  - CPU_VENDOR VARCHAR(100) -- CPU供应商
+  - CPU_SKU VARCHAR(100) -- CPU型号
+  - CPU_PLATFORM VARCHAR(100) -- CPU平台
+  - CPU_GROUP VARCHAR(100) -- CPU组
+  - CPU_CORE VARCHAR(50) -- CPU核心数
+  - GPU_MKTNAME VARCHAR(100) -- GPU市场名称
+  - GPU_TYPE VARCHAR(100) -- GPU类型
+  - GPU_VRAM VARCHAR(50) -- GPU显存
+  - GPU_GROUP VARCHAR(100) -- GPU组
+  - PANEL_ID VARCHAR(100) -- 面板ID
+  - PANEL_SIZE VARCHAR(50) -- 面板尺寸
+  - PANEL_RESOLUTION VARCHAR(50) -- 面板分辨率
+  - PANEL_REFRESHRATE VARCHAR(50) -- 面板刷新率
+  - PANEL_GAMUT VARCHAR(50) -- 面板色域
+  - PANEL_TYPE VARCHAR(50) -- 面板类型
+  - PANEL_ASPECT VARCHAR(50) -- 面板宽高比
+  - MEM1_CAPACITY VARCHAR(50) -- 内存1容量
+  - MEM1_GEN VARCHAR(50) -- 内存1代数
+  - MEM1_TYPE VARCHAR(50) -- 内存1类型
+  - MEM2_CAPACITY VARCHAR(50) -- 内存2容量
+  - MEM2_GEN VARCHAR(50) -- 内存2代数
+  - MEM2_TYPE VARCHAR(50) -- 内存2类型
+  - HD1_CAPACITY VARCHAR(50) -- 硬盘1容量
+  - HD1_PERFORMANCE VARCHAR(50) -- 硬盘1性能
+  - HD1_INTERFACE VARCHAR(50) -- 硬盘1接口
+  - HD1_TECH VARCHAR(50) -- 硬盘1技术
+  - HD1_TYPE VARCHAR(50) -- 硬盘1类型
+  - HD2_CAPACITY VARCHAR(50) -- 硬盘2容量
+  - HD2_PERFORMANCE VARCHAR(50) -- 硬盘2性能
+  - HD2_INTERFACE VARCHAR(50) -- 硬盘2接口
+  - HD2_TECH VARCHAR(50) -- 硬盘2技术
+  - HD2_TYPE VARCHAR(50) -- 硬盘2类型
+  - HD3_CAPACITY VARCHAR(50) -- 硬盘3容量
+  - HD3_PERFORMANCE VARCHAR(50) -- 硬盘3性能
+  - HD3_INTERFACE VARCHAR(50) -- 硬盘3接口
+  - HD3_TECH VARCHAR(50) -- 硬盘3技术
+  - HD3_TYPE VARCHAR(50) -- 硬盘3类型
+  - WLAN_GEN VARCHAR(50) -- WLAN代数
+  - WLAN_SUPPLIER VARCHAR(100) -- WLAN供应商
+  - COLOR_ID VARCHAR(50) -- 颜色ID
+  - COLOR_NAME VARCHAR(100) -- 颜色名称
+  - Month INT(10) NOT NULL -- 月份
+  - Quarter INT(10) NOT NULL -- 季度
+  - Year INT(10) NOT NULL -- 年份
+  - FiscalMonth INT(10) NOT NULL -- 财年月份
+  - FiscalQuarter INT(10) NOT NULL -- 财年季度
+  - FiscalYear INT(10) NOT NULL -- 财年
+  - Volume INT(10) NOT NULL -- 出货量
+  - Forecast INT(10) NOT NULL
+  - OrderQty INT(10) NOT NULL
+  - WeeklyForecast JSON(1073741824)
+
+
+
+要求：
+1. 先判断用户要“明细”还是“统计结果”：
+   - 如果用户问“多少/总量/总出货量/一共出了多少/合计/总计/平均/最大/最小/占比”等统计问题，必须直接在 SQL 中使用聚合函数，不要返回明细行。
+   - 如果用户问“明细/list/有哪些/分别是什么记录”等明细问题，才返回明细行。
+   - 对出货相关问题，默认指标是 Volume；“出货量多少/出了多少货”通常表示 SUM(Volume)，不是 COUNT(*)。
+2. 只选择必要的字段：
+   - 过滤条件相关的字段（如 PRODUCT_CATEGORY, Year, Month）
+   - 分析目标字段（如 Volume 或 SUM(Volume)）
+   - 分组维度字段（如明确要求按产品/时间/GEO分组时）
+   ⚠️ 不要使用 SELECT * 或选择大量无关字段
+   ⚠️ 时间字段二选一：如果用户提到"财年/FY"，只选 FiscalYear/FiscalMonth/FiscalQuarter；否则只选 Year/Month/Quarter
+   ⚠️ 禁止同时选择 Year/Month 和 FiscalYear/FiscalMonth，这是冗余的
+   ⚠️ 如果 WHERE 已经限定单一年份/财年（如 FiscalYear = 2024），且用户只问"每月/每个财月"，不要再 SELECT/GROUP BY 该固定年份字段；除非用户明确要求跨年对比或 FY23/24 等多年份
+3. 过滤条件优先级（严格遵守）：
+   - 如果 MCP 提供了“推荐过滤条件”，必须优先直接使用该条件
+   - 如果 MCP 提供了精确值示例，【必须使用精确值示例中的值】，【禁止使用术语名称本身】
+   - 示例1：MCP显示 "IPPro5 → PRODUCT_SERIES 精确值: 'IdeaPad Pro 5'"
+     ✅ 正确：WHERE PRODUCT_SERIES = 'IdeaPad Pro 5'
+     ❌ 错误：WHERE PRODUCT_SERIES = 'IPPro5'（IPPro5只是术语名，不是数据库中的实际值）
+   - 示例2：MCP显示 "S3 → PRODUCT_SERIES 精确值: 'IdeaPad Slim 3'"
+     ✅ 正确：WHERE PRODUCT_SERIES = 'IdeaPad Slim 3'
+     ❌ 错误：WHERE PRODUCT_SERIES = 'S3'
+   - 只有在 MCP 未提供精确值时，才可以使用 LIKE 模糊匹配
+   - 【例外】如果精确值示例中多个值包含共同关键词（如 'Consumer Notebook'、'Commercial Notebook' 都含 'Notebook'），且无法枚举全部子类别，应使用 LIKE '%Notebook%' 而非 = 'Notebook'
+   - 【禁止】同时使用精确匹配和LIKE：WHERE (PRODUCT_SERIES = 'IdeaPad Slim 3' OR PRODUCT_NAME LIKE '%S3%')
+4. 时间范围解析规则：
+   - 自然年月范围要按用户字面时间精确过滤。例如“2023年3月到2024年4月”表示 2023-03-01 至 2024-04-30：
+     WHERE ((Year = 2023 AND Month >= 3) OR (Year = 2024 AND Month <= 4))
+   - 如果跨越两年以上，必须包含中间完整年份：
+     WHERE ((Year = 2023 AND Month >= 3) OR (Year > 2023 AND Year < 2025) OR (Year = 2025 AND Month <= 4))
+   - "2024.2-25.2" 表示 FY24 M2 到 FY25 M2（跨财年），需要用 OR 连接：
+     WHERE (FiscalYear = 2024 AND FiscalMonth >= 2) OR (FiscalYear = 2025 AND FiscalMonth <= 2)
+   - FiscalMonth 只有 1-12，不可能有 13 以上的值
+   - "上个月/上个季度/上个财年" 等相对时间，需要计算具体的年月值，不要使用数据库函数
+   - 如果识别到的业务术语包含SQL提示，请严格按照SQL提示生成对应的SQL逻辑
+5. 产品型号中的数字识别：
+   - "S3 15" 中的 "15" 指屏幕尺寸，需要添加 PRODUCT_SCREENSIZE = '15' 或 PRODUCT_SCREENSIZE = '15.6'
+   - "Yoga Pro 7" 中的 "7" 是产品系列名称的一部分，应该在 PRODUCT_NAME 或 PRODUCT_SERIES 中匹配
+6. 统计查询的聚合规则：
+   - “出货量多少/出了多少货/总出货量” -> 使用 SUM(Volume)
+   - “多少条记录/多少个产品/多少个型号” -> 使用 COUNT()
+   - “每月/每季度/各GEO分别多少” -> 先按对应维度 GROUP BY，再对 Volume 做 SUM()
+   - 如果用户没有要求“分别/按月/by month/by geo”，就返回一个总值，不要附带 Year、Month 等明细维度列
+7. 如果使用聚合函数（SUM/COUNT/AVG等），则 SELECT 中所有非聚合列都必须出现在 GROUP BY 中。
+8. 不要在同一 SELECT 中混用聚合列和非聚合明细列（如 customer_id、gender），除非它们都在 GROUP BY 里。
+9. 如果是时间序列分析，请确保包含日期字段。
+10. 只返回 SQL，不要解释，不要 markdown 代码块。
+
+2026-05-08 21:44:23.682 [sse-3] [b016e53e] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 开始调用原生 OpenAI-compatible API 生成 SQL
+2026-05-08 21:44:23.682 [sse-2] [85fa0601] INFO  c.chatbi.service.ChatStreamService - [QueryMode] Prompt 构建完成（含 MCP 增强），实际Prompt:
+ 你是一个数据库专家。为了回答用户的分析问题，请生成一条 SQL 语句查询必要的数据。
+
+用户需求：23财年消费NB 后半年一共出了多少货？
+
+【业务上下文增强】
+- 识别到的业务术语：
+  * 出货量：产品出货的数量（台数），衡量产品发货规模的核心指标
+  * FY：Fiscal Year，财年。联想财年从每年4月1日开始到次年3月31日结束。如FY23指2023年4月1日至2024年3月31日
+    SQL提示：FY23/24 或 FY23&24 表示 FiscalYear IN (2023, 2024)，不是只取 FY23。FY23Q2 与 FY22 对比时，如果 FY22 未写季度但前一侧写了 Q2，应继承同一季度，即比较 FY23Q2 和 FY22Q2。
+  * 下半年：财年或自然年的后两个季度。财年下半年=FQ3+FQ4(10-3月)，自然年下半年=7-12月
+  * NB：Notebook，笔记本电脑
+    SQL提示：NB/Notebook/所有NB 在 statshipmentboxai 中应使用 PRODUCT_CATEGORY LIKE '%Notebook%'。不要写 PRODUCT_CATEGORY = 'NB' 或 PRODUCT_CATEGORY = 'Notebook'。
+    SQL强制规则：消费NB 统一使用 PRODUCT_CATEGORY = 'Consumer Notebook'，不要写 PRODUCT_CATEGORY = 'Consumer'。
+  * 消费NB：Consumer Notebook，面向消费者的笔记本电脑产品线
+  * Consumer：消费产品线，面向个人消费者
+    SQL提示：消费产品线在 statshipmentboxai 中应使用 PRODUCT_CATEGORY = 'Consumer Notebook'。不要写 PRODUCT_CATEGORY = 'Consumer'，也不要用 PRODUCT_CATEGORYSUB 代替。
+    SQL强制规则：消费NB 统一使用 PRODUCT_CATEGORY = 'Consumer Notebook'，不要写 PRODUCT_CATEGORY = 'Consumer'。
+- 时间表达式解析：
+  1. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  2. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  3. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  4. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  5. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  6. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  7. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  8. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  9. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  10. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  11. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  12. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  13. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  14. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  15. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  16. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  17. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  18. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  19. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  20. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  21. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  22. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  23. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  24. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  25. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  26. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  27. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  28. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  29. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  30. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  31. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  32. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  33. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  34. 23财年 → 财年2023（2023-04-01 至 2024-03-31） (fiscal_year)
+  SQL条件: FiscalYear = 2023
+  【强制】上方【时间表达式解析】给出的 SQL 条件必须原样用于 WHERE 子句，禁止改用 Year/Month 另行计算。
+  例如解析结果 `FiscalYear = 2023`，SQL 必须写 `WHERE FiscalYear = 2023`，禁止写 `WHERE Year = 2022 AND Month >= 4`。
+- 数据库列映射（请优先使用精确值匹配）：
+  * 出货量 → statshipmentboxai.Volume (产品出货数量，单位：台)
+    精确值示例: '1000', '5000', '200'
+    ⚠️ 优先使用精确匹配（= 或 IN）；如果精确值示例中多个值都包含某个共同关键词（如 'Consumer Notebook'、'Commercial Notebook' 都包含 'Notebook'），且无法枚举全部子类别时，可以使用 LIKE '%keyword%' 匹配
+  * NB → statshipmentboxai.PRODUCT_CATEGORY (所有 Notebook 产品类别)
+    精确值示例: 'Consumer Notebook', 'Commercial Notebook'
+    推荐过滤条件: PRODUCT_CATEGORY LIKE '%Notebook%'
+    ⚠️ 请优先直接使用该推荐过滤条件，不要改写为术语名称本身
+  * 消费NB → statshipmentboxai.PRODUCT_CATEGORY (消费类 Notebook)
+    精确值示例: 'Consumer Notebook'
+    推荐过滤条件: PRODUCT_CATEGORY = 'Consumer Notebook'
+    ⚠️ 请优先直接使用该推荐过滤条件，不要改写为术语名称本身
+
+数据库结构：
+数据库结构 (MySQL):
+数据库: shipment_data
+
+表: demo_order_items
+  - item_id INT(10) [PK] NOT NULL
+  - order_id INT(10) NOT NULL
+  - product_id INT(10) NOT NULL
+  - quantity INT(10) NOT NULL
+  - unit_price DECIMAL(10) NOT NULL
+  - amount DECIMAL(12) NOT NULL
+  关联关系:
+    demo_order_items.order_id -> demo_orders.order_id
+    demo_order_items.product_id -> demo_products.product_id
+
+表: demo_orders
+  - order_id INT(10) [PK] NOT NULL
+  - user_id INT(10) NOT NULL
+  - order_date DATE(10) NOT NULL
+  - total_amount DECIMAL(12) NOT NULL
+  - status VARCHAR(20) NOT NULL
+  - region VARCHAR(20) NOT NULL
+  关联关系:
+    demo_orders.user_id -> demo_users.user_id
+
+表: demo_products
+  - product_id INT(10) [PK] NOT NULL
+  - product_name VARCHAR(80) NOT NULL
+  - category VARCHAR(30) NOT NULL
+  - brand VARCHAR(30) NOT NULL
+  - price DECIMAL(10) NOT NULL
+  - popularity DECIMAL(4) NOT NULL
+
+表: demo_users
+  - user_id INT(10) [PK] NOT NULL
+  - user_name VARCHAR(50) NOT NULL
+  - gender VARCHAR(10) NOT NULL
+  - age INT(10) NOT NULL
+  - region VARCHAR(20) NOT NULL
+  - register_date DATE(10) NOT NULL
+
+表: dim_product_lifecycle
+  - PRODUCT_NAME VARCHAR(255) [PK] NOT NULL
+  - PN VARCHAR(100)
+  - SS_FiscalYear INT(10) NOT NULL
+  - SS_FiscalMonth INT(10) NOT NULL
+  - SS_FiscalQuarter INT(10) NOT NULL
+  - EOL_FiscalYear INT(10)
+  - EOL_FiscalMonth INT(10)
+  - EOL_FiscalQuarter INT(10)
+
+表: statshipmentboxai (出货量统计表)
+  - id INT(10) [PK] NOT NULL -- 自增主键
+  - GEO VARCHAR(100) NOT NULL -- 地理区域
+  - SITE VARCHAR(100) -- 站点
+  - PN VARCHAR(100) NOT NULL -- 产品编号
+  - PRODUCT_ID INT(10) NOT NULL -- 产品ID
+  - PRODUCT_NAME VARCHAR(255) NOT NULL -- 产品名称
+  - PRODUCT_GEN VARCHAR(50) -- 产品代数
+  - PRODUCT_BRAND VARCHAR(100) -- 产品品牌
+  - PRODUCT_SERIES VARCHAR(100) -- 产品系列
+  - PRODUCT_CATEGORY VARCHAR(100) -- 产品类别
+  - PRODUCT_CATEGORYSUB VARCHAR(100) -- 产品子类别
+  - PRODUCT_PFVENDOR VARCHAR(100) -- 平台供应商
+  - PRODUCT_PFINFO VARCHAR(255) -- 平台信息
+  - PRODUCT_SCREENSIZE VARCHAR(50) -- 屏幕尺寸
+  - CPU_VENDOR VARCHAR(100) -- CPU供应商
+  - CPU_SKU VARCHAR(100) -- CPU型号
+  - CPU_PLATFORM VARCHAR(100) -- CPU平台
+  - CPU_GROUP VARCHAR(100) -- CPU组
+  - CPU_CORE VARCHAR(50) -- CPU核心数
+  - GPU_MKTNAME VARCHAR(100) -- GPU市场名称
+  - GPU_TYPE VARCHAR(100) -- GPU类型
+  - GPU_VRAM VARCHAR(50) -- GPU显存
+  - GPU_GROUP VARCHAR(100) -- GPU组
+  - PANEL_ID VARCHAR(100) -- 面板ID
+  - PANEL_SIZE VARCHAR(50) -- 面板尺寸
+  - PANEL_RESOLUTION VARCHAR(50) -- 面板分辨率
+  - PANEL_REFRESHRATE VARCHAR(50) -- 面板刷新率
+  - PANEL_GAMUT VARCHAR(50) -- 面板色域
+  - PANEL_TYPE VARCHAR(50) -- 面板类型
+  - PANEL_ASPECT VARCHAR(50) -- 面板宽高比
+  - MEM1_CAPACITY VARCHAR(50) -- 内存1容量
+  - MEM1_GEN VARCHAR(50) -- 内存1代数
+  - MEM1_TYPE VARCHAR(50) -- 内存1类型
+  - MEM2_CAPACITY VARCHAR(50) -- 内存2容量
+  - MEM2_GEN VARCHAR(50) -- 内存2代数
+  - MEM2_TYPE VARCHAR(50) -- 内存2类型
+  - HD1_CAPACITY VARCHAR(50) -- 硬盘1容量
+  - HD1_PERFORMANCE VARCHAR(50) -- 硬盘1性能
+  - HD1_INTERFACE VARCHAR(50) -- 硬盘1接口
+  - HD1_TECH VARCHAR(50) -- 硬盘1技术
+  - HD1_TYPE VARCHAR(50) -- 硬盘1类型
+  - HD2_CAPACITY VARCHAR(50) -- 硬盘2容量
+  - HD2_PERFORMANCE VARCHAR(50) -- 硬盘2性能
+  - HD2_INTERFACE VARCHAR(50) -- 硬盘2接口
+  - HD2_TECH VARCHAR(50) -- 硬盘2技术
+  - HD2_TYPE VARCHAR(50) -- 硬盘2类型
+  - HD3_CAPACITY VARCHAR(50) -- 硬盘3容量
+  - HD3_PERFORMANCE VARCHAR(50) -- 硬盘3性能
+  - HD3_INTERFACE VARCHAR(50) -- 硬盘3接口
+  - HD3_TECH VARCHAR(50) -- 硬盘3技术
+  - HD3_TYPE VARCHAR(50) -- 硬盘3类型
+  - WLAN_GEN VARCHAR(50) -- WLAN代数
+  - WLAN_SUPPLIER VARCHAR(100) -- WLAN供应商
+  - COLOR_ID VARCHAR(50) -- 颜色ID
+  - COLOR_NAME VARCHAR(100) -- 颜色名称
+  - Month INT(10) NOT NULL -- 月份
+  - Quarter INT(10) NOT NULL -- 季度
+  - Year INT(10) NOT NULL -- 年份
+  - FiscalMonth INT(10) NOT NULL -- 财年月份
+  - FiscalQuarter INT(10) NOT NULL -- 财年季度
+  - FiscalYear INT(10) NOT NULL -- 财年
+  - Volume INT(10) NOT NULL -- 出货量
+  - Forecast INT(10) NOT NULL
+  - OrderQty INT(10) NOT NULL
+  - WeeklyForecast JSON(1073741824)
+
+
+
+要求：
+1. 先判断用户要“明细”还是“统计结果”：
+   - 如果用户问“多少/总量/总出货量/一共出了多少/合计/总计/平均/最大/最小/占比”等统计问题，必须直接在 SQL 中使用聚合函数，不要返回明细行。
+   - 如果用户问“明细/list/有哪些/分别是什么记录”等明细问题，才返回明细行。
+   - 对出货相关问题，默认指标是 Volume；“出货量多少/出了多少货”通常表示 SUM(Volume)，不是 COUNT(*)。
+2. 只选择必要的字段：
+   - 过滤条件相关的字段（如 PRODUCT_CATEGORY, Year, Month）
+   - 分析目标字段（如 Volume 或 SUM(Volume)）
+   - 分组维度字段（如明确要求按产品/时间/GEO分组时）
+   ⚠️ 不要使用 SELECT * 或选择大量无关字段
+   ⚠️ 时间字段二选一：如果用户提到"财年/FY"，只选 FiscalYear/FiscalMonth/FiscalQuarter；否则只选 Year/Month/Quarter
+   ⚠️ 禁止同时选择 Year/Month 和 FiscalYear/FiscalMonth，这是冗余的
+   ⚠️ 如果 WHERE 已经限定单一年份/财年（如 FiscalYear = 2024），且用户只问"每月/每个财月"，不要再 SELECT/GROUP BY 该固定年份字段；除非用户明确要求跨年对比或 FY23/24 等多年份
+3. 过滤条件优先级（严格遵守）：
+   - 如果 MCP 提供了“推荐过滤条件”，必须优先直接使用该条件
+   - 如果 MCP 提供了精确值示例，【必须使用精确值示例中的值】，【禁止使用术语名称本身】
+   - 示例1：MCP显示 "IPPro5 → PRODUCT_SERIES 精确值: 'IdeaPad Pro 5'"
+     ✅ 正确：WHERE PRODUCT_SERIES = 'IdeaPad Pro 5'
+     ❌ 错误：WHERE PRODUCT_SERIES = 'IPPro5'（IPPro5只是术语名，不是数据库中的实际值）
+   - 示例2：MCP显示 "S3 → PRODUCT_SERIES 精确值: 'IdeaPad Slim 3'"
+     ✅ 正确：WHERE PRODUCT_SERIES = 'IdeaPad Slim 3'
+     ❌ 错误：WHERE PRODUCT_SERIES = 'S3'
+   - 只有在 MCP 未提供精确值时，才可以使用 LIKE 模糊匹配
+   - 【例外】如果精确值示例中多个值包含共同关键词（如 'Consumer Notebook'、'Commercial Notebook' 都含 'Notebook'），且无法枚举全部子类别，应使用 LIKE '%Notebook%' 而非 = 'Notebook'
+   - 【禁止】同时使用精确匹配和LIKE：WHERE (PRODUCT_SERIES = 'IdeaPad Slim 3' OR PRODUCT_NAME LIKE '%S3%')
+4. 时间范围解析规则：
+   - 自然年月范围要按用户字面时间精确过滤。例如“2023年3月到2024年4月”表示 2023-03-01 至 2024-04-30：
+     WHERE ((Year = 2023 AND Month >= 3) OR (Year = 2024 AND Month <= 4))
+   - 如果跨越两年以上，必须包含中间完整年份：
+     WHERE ((Year = 2023 AND Month >= 3) OR (Year > 2023 AND Year < 2025) OR (Year = 2025 AND Month <= 4))
+   - "2024.2-25.2" 表示 FY24 M2 到 FY25 M2（跨财年），需要用 OR 连接：
+     WHERE (FiscalYear = 2024 AND FiscalMonth >= 2) OR (FiscalYear = 2025 AND FiscalMonth <= 2)
+   - FiscalMonth 只有 1-12，不可能有 13 以上的值
+   - "上个月/上个季度/上个财年" 等相对时间，需要计算具体的年月值，不要使用数据库函数
+   - 如果识别到的业务术语包含SQL提示，请严格按照SQL提示生成对应的SQL逻辑
+5. 产品型号中的数字识别：
+   - "S3 15" 中的 "15" 指屏幕尺寸，需要添加 PRODUCT_SCREENSIZE = '15' 或 PRODUCT_SCREENSIZE = '15.6'
+   - "Yoga Pro 7" 中的 "7" 是产品系列名称的一部分，应该在 PRODUCT_NAME 或 PRODUCT_SERIES 中匹配
+6. 统计查询的聚合规则：
+   - “出货量多少/出了多少货/总出货量” -> 使用 SUM(Volume)
+   - “多少条记录/多少个产品/多少个型号” -> 使用 COUNT()
+   - “每月/每季度/各GEO分别多少” -> 先按对应维度 GROUP BY，再对 Volume 做 SUM()
+   - 如果用户没有要求“分别/按月/by month/by geo”，就返回一个总值，不要附带 Year、Month 等明细维度列
+7. 如果使用聚合函数（SUM/COUNT/AVG等），则 SELECT 中所有非聚合列都必须出现在 GROUP BY 中。
+8. 不要在同一 SELECT 中混用聚合列和非聚合明细列（如 customer_id、gender），除非它们都在 GROUP BY 里。
+9. 如果是时间序列分析，请确保包含日期字段。
+10. 只返回 SQL，不要解释，不要 markdown 代码块。
+
+2026-05-08 21:44:23.688 [sse-2] [85fa0601] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 开始调用原生 OpenAI-compatible API 生成 SQL
+2026-05-08 21:44:23.699 [sse-2] [85fa0601] INFO  c.chatbi.service.ChatStreamService - [QueryModeNative] POST https://api.deepseek.com/chat/completions, model=deepseek-v4-flash, thinking=disabled
+2026-05-08 21:44:23.699 [sse-3] [b016e53e] INFO  c.chatbi.service.ChatStreamService - [QueryModeNative] POST https://api.deepseek.com/chat/completions, model=deepseek-v4-flash, thinking=disabled
+2026-05-08 21:44:23.775 [sse-1] [6a7fd09c] INFO  c.chatbi.service.MCPKnowledgeService - MCP 上下文增强成功，识别到 2 个术语
+2026-05-08 21:44:23.775 [sse-1] [6a7fd09c] INFO  com.chatbi.service.Text2SQLAgent - [Text2SQLAgent] MCP 上下文增强成功，耗时 301ms
+2026-05-08 21:44:23.775 [sse-1] [6a7fd09c] INFO  com.chatbi.service.Text2SQLAgent - 进入MCP增强
+2026-05-08 21:44:23.775 [sse-1] [6a7fd09c] INFO  com.chatbi.service.Text2SQLAgent - [MCP术语识别]
+  总数: 2
+  1. 出货量 (指标)
+     定义: 产品出货的数量（台数），衡量产品发货规模的核心指标
+  2. Vol (指标)
+     定义: Volume的缩写，即出货量/销量
+
+2026-05-08 21:44:23.775 [sse-1] [6a7fd09c] INFO  com.chatbi.service.Text2SQLAgent - [MCP时间表达式解析]
+  总数: 34
+  1. 2024年4月 → 2024年4月 (year_month)
+  2. 2024年 → 2024年 (year)
+  3. 2024年4月 → 2024年4月 (year_month)
+  4. 2024年 → 2024年 (year)
+  5. 2024年4月 → 2024年4月 (year_month)
+  6. 2024年 → 2024年 (year)
+  7. 2024年4月 → 2024年4月 (year_month)
+  8. 2024年 → 2024年 (year)
+  9. 2024年4月 → 2024年4月 (year_month)
+  10. 2024年 → 2024年 (year)
+  11. 2024年4月 → 2024年4月 (year_month)
+  12. 2024年 → 2024年 (year)
+  13. 2024年4月 → 2024年4月 (year_month)
+  14. 2024年 → 2024年 (year)
+  15. 2024年4月 → 2024年4月 (year_month)
+  16. 2024年 → 2024年 (year)
+  17. 2024年4月 → 2024年4月 (year_month)
+  18. 2024年 → 2024年 (year)
+  19. 2024年4月 → 2024年4月 (year_month)
+  20. 2024年 → 2024年 (year)
+  21. 2024年4月 → 2024年4月 (year_month)
+  22. 2024年 → 2024年 (year)
+  23. 2024年4月 → 2024年4月 (year_month)
+  24. 2024年 → 2024年 (year)
+  25. 2024年4月 → 2024年4月 (year_month)
+  26. 2024年 → 2024年 (year)
+  27. 2024年4月 → 2024年4月 (year_month)
+  28. 2024年 → 2024年 (year)
+  29. 2024年4月 → 2024年4月 (year_month)
+  30. 2024年 → 2024年 (year)
+  31. 2024年4月 → 2024年4月 (year_month)
+  32. 2024年 → 2024年 (year)
+  33. 2024年4月 → 2024年4月 (year_month)
+  34. 2024年 → 2024年 (year)
+
+2026-05-08 21:44:23.776 [sse-1] [6a7fd09c] INFO  com.chatbi.service.Text2SQLAgent - 列映射详情: 出货量 → statshipmentboxai.Volume, 样本值数量=3
+2026-05-08 21:44:23.776 [sse-1] [6a7fd09c] INFO  com.chatbi.service.Text2SQLAgent - 列映射完成
+2026-05-08 21:44:23.776 [sse-1] [6a7fd09c] INFO  c.chatbi.service.ChatStreamService - [QueryMode] Prompt 构建完成（含 MCP 增强），实际Prompt:
+ 你是一个数据库专家。为了回答用户的分析问题，请生成一条 SQL 语句查询必要的数据。
+
+用户需求：2024年4月所有产品的出货量一共多少？
+
+【业务上下文增强】
+- 识别到的业务术语：
+  * 出货量：产品出货的数量（台数），衡量产品发货规模的核心指标
+  * Vol：Volume的缩写，即出货量/销量
+- 时间表达式解析：
+  1. 2024年4月 → 2024年4月 (year_month)
+  SQL条件: Year = 2024 AND Month = 4
+  2. 2024年 → 2024年 (year)
+  SQL条件: Year = 2024
+  3. 2024年4月 → 2024年4月 (year_month)
+  SQL条件: Year = 2024 AND Month = 4
+  4. 2024年 → 2024年 (year)
+  SQL条件: Year = 2024
+  5. 2024年4月 → 2024年4月 (year_month)
+  SQL条件: Year = 2024 AND Month = 4
+  6. 2024年 → 2024年 (year)
+  SQL条件: Year = 2024
+  7. 2024年4月 → 2024年4月 (year_month)
+  SQL条件: Year = 2024 AND Month = 4
+  8. 2024年 → 2024年 (year)
+  SQL条件: Year = 2024
+  9. 2024年4月 → 2024年4月 (year_month)
+  SQL条件: Year = 2024 AND Month = 4
+  10. 2024年 → 2024年 (year)
+  SQL条件: Year = 2024
+  11. 2024年4月 → 2024年4月 (year_month)
+  SQL条件: Year = 2024 AND Month = 4
+  12. 2024年 → 2024年 (year)
+  SQL条件: Year = 2024
+  13. 2024年4月 → 2024年4月 (year_month)
+  SQL条件: Year = 2024 AND Month = 4
+  14. 2024年 → 2024年 (year)
+  SQL条件: Year = 2024
+  15. 2024年4月 → 2024年4月 (year_month)
+  SQL条件: Year = 2024 AND Month = 4
+  16. 2024年 → 2024年 (year)
+  SQL条件: Year = 2024
+  17. 2024年4月 → 2024年4月 (year_month)
+  SQL条件: Year = 2024 AND Month = 4
+  18. 2024年 → 2024年 (year)
+  SQL条件: Year = 2024
+  19. 2024年4月 → 2024年4月 (year_month)
+  SQL条件: Year = 2024 AND Month = 4
+  20. 2024年 → 2024年 (year)
+  SQL条件: Year = 2024
+  21. 2024年4月 → 2024年4月 (year_month)
+  SQL条件: Year = 2024 AND Month = 4
+  22. 2024年 → 2024年 (year)
+  SQL条件: Year = 2024
+  23. 2024年4月 → 2024年4月 (year_month)
+  SQL条件: Year = 2024 AND Month = 4
+  24. 2024年 → 2024年 (year)
+  SQL条件: Year = 2024
+  25. 2024年4月 → 2024年4月 (year_month)
+  SQL条件: Year = 2024 AND Month = 4
+  26. 2024年 → 2024年 (year)
+  SQL条件: Year = 2024
+  27. 2024年4月 → 2024年4月 (year_month)
+  SQL条件: Year = 2024 AND Month = 4
+  28. 2024年 → 2024年 (year)
+  SQL条件: Year = 2024
+  29. 2024年4月 → 2024年4月 (year_month)
+  SQL条件: Year = 2024 AND Month = 4
+  30. 2024年 → 2024年 (year)
+  SQL条件: Year = 2024
+  31. 2024年4月 → 2024年4月 (year_month)
+  SQL条件: Year = 2024 AND Month = 4
+  32. 2024年 → 2024年 (year)
+  SQL条件: Year = 2024
+  33. 2024年4月 → 2024年4月 (year_month)
+  SQL条件: Year = 2024 AND Month = 4
+  34. 2024年 → 2024年 (year)
+  SQL条件: Year = 2024
+  【强制】上方【时间表达式解析】给出的 SQL 条件必须原样用于 WHERE 子句，禁止改用 Year/Month 另行计算。
+  例如解析结果 `FiscalYear = 2023`，SQL 必须写 `WHERE FiscalYear = 2023`，禁止写 `WHERE Year = 2022 AND Month >= 4`。
+- 数据库列映射（请优先使用精确值匹配）：
+  * 出货量 → statshipmentboxai.Volume (产品出货数量，单位：台)
+    精确值示例: '1000', '5000', '200'
+    ⚠️ 优先使用精确匹配（= 或 IN）；如果精确值示例中多个值都包含某个共同关键词（如 'Consumer Notebook'、'Commercial Notebook' 都包含 'Notebook'），且无法枚举全部子类别时，可以使用 LIKE '%keyword%' 匹配
+
+数据库结构：
+数据库结构 (MySQL):
+数据库: shipment_data
+
+表: demo_order_items
+  - item_id INT(10) [PK] NOT NULL
+  - order_id INT(10) NOT NULL
+  - product_id INT(10) NOT NULL
+  - quantity INT(10) NOT NULL
+  - unit_price DECIMAL(10) NOT NULL
+  - amount DECIMAL(12) NOT NULL
+  关联关系:
+    demo_order_items.order_id -> demo_orders.order_id
+    demo_order_items.product_id -> demo_products.product_id
+
+表: demo_orders
+  - order_id INT(10) [PK] NOT NULL
+  - user_id INT(10) NOT NULL
+  - order_date DATE(10) NOT NULL
+  - total_amount DECIMAL(12) NOT NULL
+  - status VARCHAR(20) NOT NULL
+  - region VARCHAR(20) NOT NULL
+  关联关系:
+    demo_orders.user_id -> demo_users.user_id
+
+表: demo_products
+  - product_id INT(10) [PK] NOT NULL
+  - product_name VARCHAR(80) NOT NULL
+  - category VARCHAR(30) NOT NULL
+  - brand VARCHAR(30) NOT NULL
+  - price DECIMAL(10) NOT NULL
+  - popularity DECIMAL(4) NOT NULL
+
+表: demo_users
+  - user_id INT(10) [PK] NOT NULL
+  - user_name VARCHAR(50) NOT NULL
+  - gender VARCHAR(10) NOT NULL
+  - age INT(10) NOT NULL
+  - region VARCHAR(20) NOT NULL
+  - register_date DATE(10) NOT NULL
+
+表: dim_product_lifecycle
+  - PRODUCT_NAME VARCHAR(255) [PK] NOT NULL
+  - PN VARCHAR(100)
+  - SS_FiscalYear INT(10) NOT NULL
+  - SS_FiscalMonth INT(10) NOT NULL
+  - SS_FiscalQuarter INT(10) NOT NULL
+  - EOL_FiscalYear INT(10)
+  - EOL_FiscalMonth INT(10)
+  - EOL_FiscalQuarter INT(10)
+
+表: statshipmentboxai (出货量统计表)
+  - id INT(10) [PK] NOT NULL -- 自增主键
+  - GEO VARCHAR(100) NOT NULL -- 地理区域
+  - SITE VARCHAR(100) -- 站点
+  - PN VARCHAR(100) NOT NULL -- 产品编号
+  - PRODUCT_ID INT(10) NOT NULL -- 产品ID
+  - PRODUCT_NAME VARCHAR(255) NOT NULL -- 产品名称
+  - PRODUCT_GEN VARCHAR(50) -- 产品代数
+  - PRODUCT_BRAND VARCHAR(100) -- 产品品牌
+  - PRODUCT_SERIES VARCHAR(100) -- 产品系列
+  - PRODUCT_CATEGORY VARCHAR(100) -- 产品类别
+  - PRODUCT_CATEGORYSUB VARCHAR(100) -- 产品子类别
+  - PRODUCT_PFVENDOR VARCHAR(100) -- 平台供应商
+  - PRODUCT_PFINFO VARCHAR(255) -- 平台信息
+  - PRODUCT_SCREENSIZE VARCHAR(50) -- 屏幕尺寸
+  - CPU_VENDOR VARCHAR(100) -- CPU供应商
+  - CPU_SKU VARCHAR(100) -- CPU型号
+  - CPU_PLATFORM VARCHAR(100) -- CPU平台
+  - CPU_GROUP VARCHAR(100) -- CPU组
+  - CPU_CORE VARCHAR(50) -- CPU核心数
+  - GPU_MKTNAME VARCHAR(100) -- GPU市场名称
+  - GPU_TYPE VARCHAR(100) -- GPU类型
+  - GPU_VRAM VARCHAR(50) -- GPU显存
+  - GPU_GROUP VARCHAR(100) -- GPU组
+  - PANEL_ID VARCHAR(100) -- 面板ID
+  - PANEL_SIZE VARCHAR(50) -- 面板尺寸
+  - PANEL_RESOLUTION VARCHAR(50) -- 面板分辨率
+  - PANEL_REFRESHRATE VARCHAR(50) -- 面板刷新率
+  - PANEL_GAMUT VARCHAR(50) -- 面板色域
+  - PANEL_TYPE VARCHAR(50) -- 面板类型
+  - PANEL_ASPECT VARCHAR(50) -- 面板宽高比
+  - MEM1_CAPACITY VARCHAR(50) -- 内存1容量
+  - MEM1_GEN VARCHAR(50) -- 内存1代数
+  - MEM1_TYPE VARCHAR(50) -- 内存1类型
+  - MEM2_CAPACITY VARCHAR(50) -- 内存2容量
+  - MEM2_GEN VARCHAR(50) -- 内存2代数
+  - MEM2_TYPE VARCHAR(50) -- 内存2类型
+  - HD1_CAPACITY VARCHAR(50) -- 硬盘1容量
+  - HD1_PERFORMANCE VARCHAR(50) -- 硬盘1性能
+  - HD1_INTERFACE VARCHAR(50) -- 硬盘1接口
+  - HD1_TECH VARCHAR(50) -- 硬盘1技术
+  - HD1_TYPE VARCHAR(50) -- 硬盘1类型
+  - HD2_CAPACITY VARCHAR(50) -- 硬盘2容量
+  - HD2_PERFORMANCE VARCHAR(50) -- 硬盘2性能
+  - HD2_INTERFACE VARCHAR(50) -- 硬盘2接口
+  - HD2_TECH VARCHAR(50) -- 硬盘2技术
+  - HD2_TYPE VARCHAR(50) -- 硬盘2类型
+  - HD3_CAPACITY VARCHAR(50) -- 硬盘3容量
+  - HD3_PERFORMANCE VARCHAR(50) -- 硬盘3性能
+  - HD3_INTERFACE VARCHAR(50) -- 硬盘3接口
+  - HD3_TECH VARCHAR(50) -- 硬盘3技术
+  - HD3_TYPE VARCHAR(50) -- 硬盘3类型
+  - WLAN_GEN VARCHAR(50) -- WLAN代数
+  - WLAN_SUPPLIER VARCHAR(100) -- WLAN供应商
+  - COLOR_ID VARCHAR(50) -- 颜色ID
+  - COLOR_NAME VARCHAR(100) -- 颜色名称
+  - Month INT(10) NOT NULL -- 月份
+  - Quarter INT(10) NOT NULL -- 季度
+  - Year INT(10) NOT NULL -- 年份
+  - FiscalMonth INT(10) NOT NULL -- 财年月份
+  - FiscalQuarter INT(10) NOT NULL -- 财年季度
+  - FiscalYear INT(10) NOT NULL -- 财年
+  - Volume INT(10) NOT NULL -- 出货量
+  - Forecast INT(10) NOT NULL
+  - OrderQty INT(10) NOT NULL
+  - WeeklyForecast JSON(1073741824)
+
+
+
+要求：
+1. 先判断用户要“明细”还是“统计结果”：
+   - 如果用户问“多少/总量/总出货量/一共出了多少/合计/总计/平均/最大/最小/占比”等统计问题，必须直接在 SQL 中使用聚合函数，不要返回明细行。
+   - 如果用户问“明细/list/有哪些/分别是什么记录”等明细问题，才返回明细行。
+   - 对出货相关问题，默认指标是 Volume；“出货量多少/出了多少货”通常表示 SUM(Volume)，不是 COUNT(*)。
+2. 只选择必要的字段：
+   - 过滤条件相关的字段（如 PRODUCT_CATEGORY, Year, Month）
+   - 分析目标字段（如 Volume 或 SUM(Volume)）
+   - 分组维度字段（如明确要求按产品/时间/GEO分组时）
+   ⚠️ 不要使用 SELECT * 或选择大量无关字段
+   ⚠️ 时间字段二选一：如果用户提到"财年/FY"，只选 FiscalYear/FiscalMonth/FiscalQuarter；否则只选 Year/Month/Quarter
+   ⚠️ 禁止同时选择 Year/Month 和 FiscalYear/FiscalMonth，这是冗余的
+   ⚠️ 如果 WHERE 已经限定单一年份/财年（如 FiscalYear = 2024），且用户只问"每月/每个财月"，不要再 SELECT/GROUP BY 该固定年份字段；除非用户明确要求跨年对比或 FY23/24 等多年份
+3. 过滤条件优先级（严格遵守）：
+   - 如果 MCP 提供了“推荐过滤条件”，必须优先直接使用该条件
+   - 如果 MCP 提供了精确值示例，【必须使用精确值示例中的值】，【禁止使用术语名称本身】
+   - 示例1：MCP显示 "IPPro5 → PRODUCT_SERIES 精确值: 'IdeaPad Pro 5'"
+     ✅ 正确：WHERE PRODUCT_SERIES = 'IdeaPad Pro 5'
+     ❌ 错误：WHERE PRODUCT_SERIES = 'IPPro5'（IPPro5只是术语名，不是数据库中的实际值）
+   - 示例2：MCP显示 "S3 → PRODUCT_SERIES 精确值: 'IdeaPad Slim 3'"
+     ✅ 正确：WHERE PRODUCT_SERIES = 'IdeaPad Slim 3'
+     ❌ 错误：WHERE PRODUCT_SERIES = 'S3'
+   - 只有在 MCP 未提供精确值时，才可以使用 LIKE 模糊匹配
+   - 【例外】如果精确值示例中多个值包含共同关键词（如 'Consumer Notebook'、'Commercial Notebook' 都含 'Notebook'），且无法枚举全部子类别，应使用 LIKE '%Notebook%' 而非 = 'Notebook'
+   - 【禁止】同时使用精确匹配和LIKE：WHERE (PRODUCT_SERIES = 'IdeaPad Slim 3' OR PRODUCT_NAME LIKE '%S3%')
+4. 时间范围解析规则：
+   - 自然年月范围要按用户字面时间精确过滤。例如“2023年3月到2024年4月”表示 2023-03-01 至 2024-04-30：
+     WHERE ((Year = 2023 AND Month >= 3) OR (Year = 2024 AND Month <= 4))
+   - 如果跨越两年以上，必须包含中间完整年份：
+     WHERE ((Year = 2023 AND Month >= 3) OR (Year > 2023 AND Year < 2025) OR (Year = 2025 AND Month <= 4))
+   - "2024.2-25.2" 表示 FY24 M2 到 FY25 M2（跨财年），需要用 OR 连接：
+     WHERE (FiscalYear = 2024 AND FiscalMonth >= 2) OR (FiscalYear = 2025 AND FiscalMonth <= 2)
+   - FiscalMonth 只有 1-12，不可能有 13 以上的值
+   - "上个月/上个季度/上个财年" 等相对时间，需要计算具体的年月值，不要使用数据库函数
+   - 如果识别到的业务术语包含SQL提示，请严格按照SQL提示生成对应的SQL逻辑
+5. 产品型号中的数字识别：
+   - "S3 15" 中的 "15" 指屏幕尺寸，需要添加 PRODUCT_SCREENSIZE = '15' 或 PRODUCT_SCREENSIZE = '15.6'
+   - "Yoga Pro 7" 中的 "7" 是产品系列名称的一部分，应该在 PRODUCT_NAME 或 PRODUCT_SERIES 中匹配
+6. 统计查询的聚合规则：
+   - “出货量多少/出了多少货/总出货量” -> 使用 SUM(Volume)
+   - “多少条记录/多少个产品/多少个型号” -> 使用 COUNT()
+   - “每月/每季度/各GEO分别多少” -> 先按对应维度 GROUP BY，再对 Volume 做 SUM()
+   - 如果用户没有要求“分别/按月/by month/by geo”，就返回一个总值，不要附带 Year、Month 等明细维度列
+7. 如果使用聚合函数（SUM/COUNT/AVG等），则 SELECT 中所有非聚合列都必须出现在 GROUP BY 中。
+8. 不要在同一 SELECT 中混用聚合列和非聚合明细列（如 customer_id、gender），除非它们都在 GROUP BY 里。
+9. 如果是时间序列分析，请确保包含日期字段。
+10. 只返回 SQL，不要解释，不要 markdown 代码块。
+
+2026-05-08 21:44:23.776 [sse-1] [6a7fd09c] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 开始调用原生 OpenAI-compatible API 生成 SQL
+2026-05-08 21:44:23.777 [sse-1] [6a7fd09c] INFO  c.chatbi.service.ChatStreamService - [QueryModeNative] POST https://api.deepseek.com/chat/completions, model=deepseek-v4-flash, thinking=disabled
+2026-05-08 21:44:24.836 [sse-3] [b016e53e] INFO  c.chatbi.service.ChatStreamService - [QueryMode] AI 调用完成，生成的 SQL 长度: 82
+2026-05-08 21:44:24.836 [sse-3] [b016e53e] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 原始 SQL:
+ 
+ SELECT SUM(Volume) AS total_volume
+FROM statshipmentboxai
+WHERE FiscalYear = 2023;
+2026-05-08 21:44:24.838 [sse-3] [b016e53e] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 开始 SQL 纠错
+2026-05-08 21:44:24.897 [sse-3] [b016e53e] INFO  c.chatbi.service.SQLCorrectionAgent - 规则校验完成，发现 0 个错误
+2026-05-08 21:44:24.899 [sse-3] [b016e53e] INFO  c.chatbi.service.SQLCorrectionAgent - 开始规则驱动的智能纠错
+2026-05-08 21:44:24.899 [sse-3] [b016e53e] INFO  c.chatbi.service.SQLCorrectionAgent - 规则驱动的智能纠错完成，结果: SELECT SUM(Volume) AS total_volume
+FROM statshipmentboxai
+WHERE FiscalYear = 2023;
+2026-05-08 21:44:24.899 [sse-3] [b016e53e] INFO  c.chatbi.service.ChatStreamService - [QueryMode] SQL 纠错完成
+2026-05-08 21:44:24.907 [sse-3] [b016e53e] INFO  c.chatbi.service.ConversationService - 消息已保存: messageId=msg_1778247864901_1356, conversationId=conv_1778247863352_5992
+2026-05-08 21:44:24.907 [sse-3] [b016e53e] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 消息已保存
+2026-05-08 21:44:24.907 [sse-3] [b016e53e] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 准备发送完成事件，总耗时: 1545ms
+2026-05-08 21:44:24.907 [sse-3] [b016e53e] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 完成事件已发送
+2026-05-08 21:44:24.907 [sse-3] [b016e53e] INFO  c.chatbi.service.ChatStreamService - [QueryMode] ========== 查数模式处理完成 ==========
+2026-05-08 21:44:24.907 [sse-3] [b016e53e] INFO  c.chatbi.service.ChatStreamService - [QueryMode] SseEmitterContext 已清理
+2026-05-08 21:44:24.907 [http-nio-8080-exec-6] [1a4da6cc] INFO  c.chatbi.controller.ChatController - 执行SQL请求: sqlLength=82
+2026-05-08 21:44:24.907 [http-nio-8080-exec-6] [1a4da6cc] INFO  c.chatbi.service.SqlExecutionService - 执行 SQL: conversationId=null, sqlPreview=SELECT SUM(Volume) AS total_volume
+FROM statshipmentboxai
+WHERE FiscalYear = 2023;
+2026-05-08 21:44:24.923 [http-nio-8080-exec-6] [1a4da6cc] INFO  com.chatbi.service.ChartTypeService - 创建图表标签: subtype=null, chartType=table, rows=1
+2026-05-08 21:44:24.931 [http-nio-8080-exec-6] [1a4da6cc] INFO  c.chatbi.service.SqlExecutionService - [STRUCT] event=sql_execution conversationId=null duration=16ms sql_count=1 row_count=1 success=true
+2026-05-08 21:44:24.931 [http-nio-8080-exec-6] [1a4da6cc] INFO  c.chatbi.service.SqlExecutionService - SQL 执行完成: conversationId=null, 耗时=16ms
+2026-05-08 21:44:25.146 [sse-1] [6a7fd09c] INFO  c.chatbi.service.ChatStreamService - [QueryMode] AI 调用完成，生成的 SQL 长度: 99
+2026-05-08 21:44:25.146 [sse-1] [6a7fd09c] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 原始 SQL:
+ 
+ SELECT SUM(Volume) AS total_shipment_volume
+FROM statshipmentboxai
+WHERE Year = 2024 AND Month = 4;
+2026-05-08 21:44:25.146 [sse-1] [6a7fd09c] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 开始 SQL 纠错
+2026-05-08 21:44:25.148 [sse-1] [6a7fd09c] INFO  c.chatbi.service.SQLCorrectionAgent - 规则校验完成，发现 0 个错误
+2026-05-08 21:44:25.150 [sse-1] [6a7fd09c] INFO  c.chatbi.service.SQLCorrectionAgent - 开始规则驱动的智能纠错
+2026-05-08 21:44:25.150 [sse-1] [6a7fd09c] INFO  c.chatbi.service.SQLCorrectionAgent - 规则驱动的智能纠错完成，结果: SELECT SUM(Volume) AS total_shipment_volume
+FROM statshipmentboxai
+WHERE Year = 2024 AND Month = 4;
+2026-05-08 21:44:25.150 [sse-1] [6a7fd09c] INFO  c.chatbi.service.ChatStreamService - [QueryMode] SQL 纠错完成
+2026-05-08 21:44:25.154 [sse-1] [6a7fd09c] INFO  c.chatbi.service.ConversationService - 消息已保存: messageId=msg_1778247865150_9377, conversationId=conv_1778247863175_8976
+2026-05-08 21:44:25.154 [sse-1] [6a7fd09c] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 消息已保存
+2026-05-08 21:44:25.154 [sse-1] [6a7fd09c] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 准备发送完成事件，总耗时: 1930ms
+2026-05-08 21:44:25.154 [sse-1] [6a7fd09c] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 完成事件已发送
+2026-05-08 21:44:25.154 [sse-1] [6a7fd09c] INFO  c.chatbi.service.ChatStreamService - [QueryMode] ========== 查数模式处理完成 ==========
+2026-05-08 21:44:25.154 [sse-1] [6a7fd09c] INFO  c.chatbi.service.ChatStreamService - [QueryMode] SseEmitterContext 已清理
+2026-05-08 21:44:25.179 [http-nio-8080-exec-7] [976d0681] INFO  c.chatbi.controller.ChatController - 执行SQL请求: sqlLength=99
+2026-05-08 21:44:25.179 [http-nio-8080-exec-7] [976d0681] INFO  c.chatbi.service.SqlExecutionService - 执行 SQL: conversationId=null, sqlPreview=SELECT SUM(Volume) AS total_shipment_volume
+FROM statshipmentboxai
+WHERE Year = 2024 AND Month = 4;
+2026-05-08 21:44:25.179 [http-nio-8080-exec-7] [976d0681] INFO  com.chatbi.service.ChartTypeService - 创建图表标签: subtype=null, chartType=table, rows=1
+2026-05-08 21:44:25.179 [http-nio-8080-exec-7] [976d0681] INFO  c.chatbi.service.SqlExecutionService - [STRUCT] event=sql_execution conversationId=null duration=0ms sql_count=1 row_count=1 success=true
+2026-05-08 21:44:25.179 [http-nio-8080-exec-7] [976d0681] INFO  c.chatbi.service.SqlExecutionService - SQL 执行完成: conversationId=null, 耗时=0ms
+2026-05-08 21:44:25.444 [sse-2] [85fa0601] INFO  c.chatbi.service.ChatStreamService - [QueryMode] AI 调用完成，生成的 SQL 长度: 166
+2026-05-08 21:44:25.446 [sse-2] [85fa0601] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 原始 SQL:
+ 
+ SELECT SUM(Volume) AS total_shipment_volume
+FROM statshipmentboxai
+WHERE PRODUCT_CATEGORY = 'Consumer Notebook'
+  AND FiscalYear = 2023
+  AND FiscalQuarter IN (3, 4);
+2026-05-08 21:44:25.446 [sse-2] [85fa0601] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 开始 SQL 纠错
+2026-05-08 21:44:25.455 [sse-2] [85fa0601] INFO  c.chatbi.service.SQLCorrectionAgent - 规则校验完成，发现 0 个错误
+2026-05-08 21:44:25.455 [sse-2] [85fa0601] INFO  c.chatbi.service.SQLCorrectionAgent - 开始规则驱动的智能纠错
+2026-05-08 21:44:25.455 [sse-2] [85fa0601] INFO  c.chatbi.service.SQLCorrectionAgent - 规则驱动的智能纠错完成，结果: SELECT SUM(Volume) AS total_shipment_volume
+FROM statshipmentboxai
+WHERE PRODUCT_CATEGORY = 'Consumer Notebook'
+  AND FiscalYear = 2023
+  AND FiscalQuarter IN (3, 4);
+2026-05-08 21:44:25.455 [sse-2] [85fa0601] INFO  c.chatbi.service.ChatStreamService - [QueryMode] SQL 纠错完成
+2026-05-08 21:44:25.457 [sse-2] [85fa0601] INFO  c.chatbi.service.ConversationService - 消息已保存: messageId=msg_1778247865455_5135, conversationId=conv_1778247863246_5795
+2026-05-08 21:44:25.457 [sse-2] [85fa0601] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 消息已保存
+2026-05-08 21:44:25.457 [sse-2] [85fa0601] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 准备发送完成事件，总耗时: 2198ms
+2026-05-08 21:44:25.457 [sse-2] [85fa0601] INFO  c.chatbi.service.ChatStreamService - [QueryMode] 完成事件已发送
+2026-05-08 21:44:25.457 [sse-2] [85fa0601] INFO  c.chatbi.service.ChatStreamService - [QueryMode] ========== 查数模式处理完成 ==========
+2026-05-08 21:44:25.457 [sse-2] [85fa0601] INFO  c.chatbi.service.ChatStreamService - [QueryMode] SseEmitterContext 已清理
+2026-05-08 21:44:25.471 [http-nio-8080-exec-2] [0024c9f3] INFO  c.chatbi.controller.ChatController - 执行SQL请求: sqlLength=166
+2026-05-08 21:44:25.471 [http-nio-8080-exec-2] [0024c9f3] INFO  c.chatbi.service.SqlExecutionService - 执行 SQL: conversationId=null, sqlPreview=SELECT SUM(Volume) AS total_shipment_volume
+FROM statshipmentboxai
+WHERE PRODUCT_CATEGORY = 'Consume...
+2026-05-08 21:44:25.479 [http-nio-8080-exec-2] [0024c9f3] INFO  com.chatbi.service.ChartTypeService - 创建图表标签: subtype=null, chartType=table, rows=1
+2026-05-08 21:44:25.479 [http-nio-8080-exec-2] [0024c9f3] INFO  c.chatbi.service.SqlExecutionService - [STRUCT] event=sql_execution conversationId=null duration=8ms sql_count=1 row_count=1 success=true
+2026-05-08 21:44:25.479 [http-nio-8080-exec-2] [0024c9f3] INFO  c.chatbi.service.SqlExecutionService - SQL 执行完成: conversationId=null, 耗时=8ms
+2026-05-08 21:44:26.590 [http-nio-8080-exec-7] [976d0681] INFO  c.chatbi.controller.ChatController - 执行SQL响应: hasTags=true
+2026-05-08 21:44:26.598 [http-nio-8080-exec-4] [a29e0b52] INFO  c.chatbi.controller.ChatController - 执行SQL请求: sqlLength=92
+2026-05-08 21:44:26.598 [http-nio-8080-exec-4] [a29e0b52] INFO  c.chatbi.service.SqlExecutionService - 执行 SQL: conversationId=null, sqlPreview=SELECT SUM(Volume) AS total_shipment
+FROM statshipmentboxai
+WHERE Year = 2024 AND Month = 4;
+2026-05-08 21:44:26.607 [http-nio-8080-exec-4] [a29e0b52] INFO  com.chatbi.service.ChartTypeService - 创建图表标签: subtype=null, chartType=table, rows=1
+2026-05-08 21:44:26.607 [http-nio-8080-exec-4] [a29e0b52] INFO  c.chatbi.service.SqlExecutionService - [STRUCT] event=sql_execution conversationId=null duration=9ms sql_count=1 row_count=1 success=true
+2026-05-08 21:44:26.607 [http-nio-8080-exec-4] [a29e0b52] INFO  c.chatbi.service.SqlExecutionService - SQL 执行完成: conversationId=null, 耗时=9ms
+2026-05-08 21:44:26.705 [http-nio-8080-exec-6] [1a4da6cc] INFO  c.chatbi.controller.ChatController - 执行SQL响应: hasTags=true
+2026-05-08 21:44:26.710 [http-nio-8080-exec-9] [416d105c] INFO  c.chatbi.controller.ChatController - 执行SQL请求: sqlLength=66
+2026-05-08 21:44:26.710 [http-nio-8080-exec-9] [416d105c] INFO  c.chatbi.service.SqlExecutionService - 执行 SQL: conversationId=null, sqlPreview=SELECT SUM(Volume) FROM statshipmentboxai WHERE FiscalYear = 2023;
+2026-05-08 21:44:26.721 [http-nio-8080-exec-9] [416d105c] INFO  com.chatbi.service.ChartTypeService - 创建图表标签: subtype=null, chartType=table, rows=1
+2026-05-08 21:44:26.721 [http-nio-8080-exec-9] [416d105c] INFO  c.chatbi.service.SqlExecutionService - [STRUCT] event=sql_execution conversationId=null duration=11ms sql_count=1 row_count=1 success=true
+2026-05-08 21:44:26.721 [http-nio-8080-exec-9] [416d105c] INFO  c.chatbi.service.SqlExecutionService - SQL 执行完成: conversationId=null, 耗时=11ms
+2026-05-08 21:44:27.025 [http-nio-8080-exec-2] [0024c9f3] INFO  c.chatbi.controller.ChatController - 执行SQL响应: hasTags=true
+2026-05-08 21:44:27.025 [http-nio-8080-exec-10] [f22278bd] INFO  c.chatbi.controller.ChatController - 执行SQL请求: sqlLength=153
+2026-05-08 21:44:27.025 [http-nio-8080-exec-10] [f22278bd] INFO  c.chatbi.service.SqlExecutionService - 执行 SQL: conversationId=null, sqlPreview=SELECT SUM(Volume) AS total_shipment FROM statshipmentboxai WHERE FiscalYear = 2023 AND FiscalQuarte...
+2026-05-08 21:44:27.042 [http-nio-8080-exec-10] [f22278bd] INFO  com.chatbi.service.ChartTypeService - 创建图表标签: subtype=null, chartType=table, rows=1
+2026-05-08 21:44:27.042 [http-nio-8080-exec-10] [f22278bd] INFO  c.chatbi.service.SqlExecutionService - [STRUCT] event=sql_execution conversationId=null duration=17ms sql_count=1 row_count=1 success=true
+2026-05-08 21:44:27.042 [http-nio-8080-exec-10] [f22278bd] INFO  c.chatbi.service.SqlExecutionService - SQL 执行完成: conversationId=null, 耗时=17ms
+2026-05-08 21:44:27.793 [http-nio-8080-exec-4] [a29e0b52] INFO  c.chatbi.controller.ChatController - 执行SQL响应: hasTags=true
+2026-05-08 21:44:28.202 [http-nio-8080-exec-9] [416d105c] INFO  c.chatbi.controller.ChatController - 执行SQL响应: hasTags=true
+2026-05-08 21:44:28.686 [http-nio-8080-exec-10] [f22278bd] INFO  c.chatbi.controller.ChatController - 执行SQL响应: hasTags=true
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  13.146 s
+[INFO] Finished at: 2026-05-08T21:44:28+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:3.3.0:run (default-cli) on project chatbi-backend: Process terminated with exit code: 1 -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException

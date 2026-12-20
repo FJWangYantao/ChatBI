@@ -87,4 +87,12 @@
         <appender-ref ref="AGENT_FILE"/>
         <appender-ref ref="CONSOLE"/>
     </logger>
+    <logger name="com.chatbi.service.ChartRecommendationAgent" level="DEBUG" additivity="false">
+        <appender-ref ref="AGENT_FILE"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+    <logger name="com.chatbi.config.SandboxToolsConfig" level="INFO" additivity="false">
+        <appender-ref ref="AGENT_FILE"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
 </configuration>

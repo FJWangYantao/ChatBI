@@ -13,7 +13,7 @@ import torch
 import uvicorn
 from fastapi import FastAPI, HTTPException, BackgroundTasks
 from pydantic import BaseModel, Field
-from transformers import BertModel, BertTokenizer
+from transformers import BertConfig, BertModel, BertTokenizer
 
 # 设置 HF 镜像（国内用户）
 os.environ['HF_ENDPOINT'] = 'https://hf-mirror.com'
@@ -45,7 +45,11 @@ class IntentClassifier(torch.nn.Module):
     """意图识别模型"""
     def __init__(self, model_name, num_categories=4, num_subtypes=15, dropout=0.1):
         super().__init__()
-        self.bert = BertModel.from_pretrained(model_name)
+        # The checkpoint below already contains the fine-tuned BERT weights.
+        # Build BERT from config only, then load all weights from the local
+        # trusted checkpoint. This avoids fragile HuggingFace .bin loading
+        # behavior across torch/transformers versions.
+        self.bert = BertModel(BertConfig.from_pretrained(model_name))
         self.dropout = torch.nn.Dropout(dropout)
         hidden_size = self.bert.config.hidden_size
 
@@ -136,7 +140,7 @@ async def lifespan(app: FastAPI):
 
         # 加载模型
         logger.info(f"加载模型: {CONFIG['MODEL_PATH']}")
-        checkpoint = torch.load(CONFIG['MODEL_PATH'], map_location=device)
+        checkpoint = torch.load(CONFIG['MODEL_PATH'], map_location=device, weights_only=False)
 
         model = IntentClassifier(
             model_name=CONFIG['MODEL_NAME'],

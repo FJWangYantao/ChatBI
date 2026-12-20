@@ -1,0 +1,20 @@
+{
+  "generated_at": "2026-05-07T20:18:13",
+  "backend_base_url": "http://localhost:8080/api",
+  "model": "deepseek-v4-flash",
+  "provider": "deepseek",
+  "thinking": true,
+  "total_questions": 114,
+  "sql_generated": 114,
+  "sql_executed_success": 113,
+  "sql_generation_rate": 1.0,
+  "sql_execution_success_rate": 0.9912,
+  "failed": [
+    {
+      "id": "Q013",
+      "question": "G80 NB 所有产品以及EOL 之后还有出货产品list, EOL 之后出货的by Q vol",
+      "generation_error": "",
+      "execution_error": "StatementCallback; bad SQL grammar [-- 需求1: G80 NB 所有产品中EOL之后还有出货的产品列表（明细）\nSELECT DISTINCT s.PRODUCT_NAME\nFROM statshipmentboxai s\nINNER JOIN dim_product_lifecycle d ON s.PRODUCT_NAME = d.PRODUCT_NAME\nWHERE s.PRODUCT_GEN = '80'\n  AND s.PRODUCT_CATEGORY LIKE '%Notebook%'\n  AND d.EOL_FiscalYear IS NOT NULL\n  AND (s.FiscalYear * 12 + s.FiscalMonth) > (d.EOL_FiscalYear * 12 + d.EOL_FiscalMonth);\n\n-- 需求2: EOL之后出货的按季度汇总出货量\nSELECT \n  s.FiscalYear,\n  s.FiscalQuarter,\n  SUM(s.Volume) AS Vol\nFROM statshipmentboxai s\nINNER JOIN dim_product_lifecycle d ON s.PRODUCT_NAME = d.PRODUCT_NAME\nWHERE s.PRODUCT_GEN = '80'\n  AND s.PRODUCT_CATEGORY LIKE '%Notebook%'\n  AND d.EOL_FiscalYear IS NOT NULL\n  AND (s.FiscalYear * 12 + s.FiscalMonth) > (d.EOL_FiscalYear * 12 + d.EOL_FiscalMonth)\nGROUP BY s.FiscalYear, s.FiscalQuarter\nORDER BY s.FiscalYear, s.FiscalQuarter;]"
+    }
+  ]
+}
