@@ -2,6 +2,7 @@ package com.chatbi.service;
 
 import com.chatbi.config.ModelOptionsProvider;
 import com.chatbi.factory.DynamicChatClientFactory;
+import com.chatbi.trace.TracedChatClientService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.scheduling.annotation.Async;
@@ -16,10 +17,14 @@ public class SuggestionAgent {
 
     private final DynamicChatClientFactory chatClientFactory;
     private final ModelOptionsProvider modelOptions;
+    private final TracedChatClientService tracedChatClientService;
 
-    public SuggestionAgent(DynamicChatClientFactory chatClientFactory, ModelOptionsProvider modelOptions) {
+    public SuggestionAgent(DynamicChatClientFactory chatClientFactory,
+                           ModelOptionsProvider modelOptions,
+                           TracedChatClientService tracedChatClientService) {
         this.chatClientFactory = chatClientFactory;
         this.modelOptions = modelOptions;
+        this.tracedChatClientService = tracedChatClientService;
     }
 
     /**
@@ -41,10 +46,10 @@ public class SuggestionAgent {
                 """, currentQuestion, analysisResultSummary);
 
             ChatClient chatClient = chatClientFactory.createChatClient("suggestion");
-            String response = chatClient.prompt()
+            String response = tracedChatClientService.call("suggestion", prompt, () -> chatClient.prompt()
                     .user(prompt)
                     .call()
-                    .content();
+                    .content());
 
             if (response == null) return CompletableFuture.completedFuture(List.of());
 

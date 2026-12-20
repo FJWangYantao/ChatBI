@@ -2,6 +2,7 @@ package com.chatbi.service;
 
 import com.chatbi.dto.MessageDTO;
 import com.chatbi.factory.DynamicChatClientFactory;
+import com.chatbi.trace.TracedChatClientService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
@@ -18,9 +19,12 @@ import java.util.List;
 public class QueryRewriteService {
 
     private final DynamicChatClientFactory chatClientFactory;
+    private final TracedChatClientService tracedChatClientService;
 
-    public QueryRewriteService(DynamicChatClientFactory chatClientFactory) {
+    public QueryRewriteService(DynamicChatClientFactory chatClientFactory,
+                               TracedChatClientService tracedChatClientService) {
         this.chatClientFactory = chatClientFactory;
+        this.tracedChatClientService = tracedChatClientService;
     }
 
     /**
@@ -59,10 +63,10 @@ public class QueryRewriteService {
 
                 请只输出改写后的查询，不要输出任何解释。""", conversationContext, currentMessage);
 
-            String response = chatClient.prompt()
+            String response = tracedChatClientService.call("query-rewrite", prompt, () -> chatClient.prompt()
                     .user(prompt)
                     .call()
-                    .content();
+                    .content());
 
             if (response == null || response.isBlank()) {
                 log.warn("[QueryRewriteService] LLM 返回空响应，使用原文");

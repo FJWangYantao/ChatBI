@@ -1,0 +1,20 @@
+ 290 [Normal] (empty)
+ 291 [Caption] 图 19 多Agent协同调度架构图
+ 292 [毕业论文-二级标题] （九）小结
+ 293 [毕业论文-正文] 本章从意图路由、查询预处理、Prompt增强、工作流引擎、LLM流式调用、工具执行运行时和多Agent协同调度七个方面，详细阐述了系统中LLM调度编排层的实现。通过工作流引擎的有限状态机实现和可插拔的工具注册机制，系统能够将复杂的数据分析任务分解为多个可控的执行阶段，并在执行过程中根据中间结果动态调整分析策略。多Agent协同架构将不同分析职责分配给专门化的Agent组件，在保证整体流程可控性的同
+ 294 [毕业论文-一级标题] 七、总结与展望
+ 295 [毕业论文-正文] 本文围绕基于LLM的企业智能BI系统设计与实现开展研究，结合企业自助分析场景的实际需求，对系统的需求分析、总体设计和关键功能实现进行了较为系统的梳理与说明。针对传统BI工具使用门槛较高、临时分析效率不足以及业务术语理解困难等问题，本文设计并实现了一个面向自然语言交互的智能BI原型系统。系统以前后端分离架构为基础，集成了意图识别与实体抽取、知识增强、Text2SQL生成与校验、流式响应、结果展示以及
+ 296 [毕业论文-正文] 尽管如此，本文工作仍然存在一些不足。首先，当前系统的验证范围主要集中在原型功能实现和典型查询流程打通，对于复杂业务场景下的长期稳定性、结果一致性以及异常情况处理能力，还缺乏更加充分的测试与评估。其次，系统目前对多数据源联合分析、复杂业务口径约束以及细粒度权限控制等方面的支持仍不够完善，在真实企业环境中的适用性还有进一步提升空间。本文对系统效果的量化评估还不够充分，后续可以围绕查询准确率、响应效率、
+ 297 [毕业论文-正文] (empty)
+ 298 [毕业论文-参考文献] 参考文献
+ 299 [毕业设计-参考文献引文] [1] Chen Z, Chen S, White M, et al. Text-to-SQL error correction with language models of code[C]//Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (Volume 2: Sho
+ 300 [毕业设计-参考文献引文] [2] Deng N, Chen Y, Zhang Y. Recent advances in Text-to-SQL: A survey of what we have and what we expect[C]//Proceedings of the 29th International Conference on Computational Linguistics. Gyeongju, Re
+ 301 [毕业设计-参考文献引文] [3] Dong M, Kumar N A, Hu Y, et al. PRACTIQ: A practical conversational Text-to-SQL dataset with ambiguous and unanswerable queries[C]//Proceedings of the 2025 Conference of the Nations of the America
+ 302 [毕业设计-参考文献引文] [4] Guo J, Si Z, Wang Y, et al. Chase: A large-scale and pragmatic Chinese dataset for cross-database context-dependent Text-to-SQL[C]//Proceedings of the 59th Annual Meeting of the Association for Co
+ 303 [毕业设计-参考文献引文] [5] Lewis P, Perez E, Piktus A, et al. Retrieval-augmented generation for knowledge-intensive NLP tasks[C]//Advances in Neural Information Processing Systems 33. Vancouver, Canada: Curran Associates, 
+ 304 [毕业设计-参考文献引文] [6] Nan L, Zhao Y, Zou W, et al. Enhancing Text-to-SQL capabilities of large language models: A study on prompt design strategies[C]//Findings of the Association for Computational Linguistics: EMNLP 2
+ 305 [毕业设计-参考文献引文] [7] OpenAI. GPT-4 technical report[EB/OL]. (2023-03-15)[2026-04-10]. https://arxiv.org/abs/2303.08774.
+ 306 [毕业设计-参考文献引文] [8] Pourreza M, Rafiei D. DTS-SQL: Decomposed Text-to-SQL with small large language models[C]//Findings of the Association for Computational Linguistics: EMNLP 2024. Miami, Florida, USA: Association f
+ 307 [毕业设计-参考文献引文] [9] Sanchez Perez A, Boukhary A, Papotti P, et al. An LLM-based approach for insight generation in data analysis[C]//Proceedings of the 2025 Conference of the Nations of the Americas Chapter of the As
+ 308 [毕业设计-参考文献引文] [10] Schick T, Dwivedi-Yu J, Dessi R, et al. Toolformer: Language models can teach themselves to use tools[EB/OL]. (2023-02-09)[2026-04-10]. https://arxiv.org/abs/2302.04761.
+ 309 [毕业设计-参考文献引文] [11] Spring AI. Spring AI Reference[EB/OL]. [2026-04-11]. https://docs.spring.io/spring-ai/reference/.

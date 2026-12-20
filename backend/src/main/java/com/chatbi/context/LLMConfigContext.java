@@ -27,6 +27,7 @@ public class LLMConfigContext {
         private String apiKey;
         private String modelName;
         private String baseUrl;
+        private String thinking;
 
         public String getProvider() {
             return provider;
@@ -58,6 +59,14 @@ public class LLMConfigContext {
 
         public void setBaseUrl(String baseUrl) {
             this.baseUrl = baseUrl;
+        }
+
+        public String getThinking() {
+            return thinking;
+        }
+
+        public void setThinking(String thinking) {
+            this.thinking = thinking;
         }
     }
 }

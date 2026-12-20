@@ -23,18 +23,18 @@ NEW_COLUMN_MAPPINGS = [
         "table_name": "statshipmentboxai",
         "column_name": "PRODUCT_CATEGORY",
         "data_type": "VARCHAR(100)",
-        "description": "产品类别，NB 对应 Notebook",
-        "sample_values": ["Notebook", "NB"],
-        "filter_condition": "PRODUCT_CATEGORY = 'Notebook' OR PRODUCT_CATEGORY = 'NB'"
+        "description": "产品类别，NB 对应所有 Notebook 类别",
+        "sample_values": ["Consumer Notebook", "Commercial Notebook"],
+        "filter_condition": "PRODUCT_CATEGORY LIKE '%Notebook%'"
     },
     {
         "term": "消费NB",
         "table_name": "statshipmentboxai",
         "column_name": "PRODUCT_CATEGORY",
         "data_type": "VARCHAR(100)",
-        "description": "消费类笔记本，需要同时匹配 Consumer 和 Notebook",
+        "description": "消费类笔记本",
         "sample_values": ["Consumer Notebook"],
-        "filter_condition": "PRODUCT_CATEGORY LIKE '%Consumer%' AND (PRODUCT_CATEGORY LIKE '%Notebook%' OR PRODUCT_CATEGORY LIKE '%NB%')"
+        "filter_condition": "PRODUCT_CATEGORY = 'Consumer Notebook'"
     },
     {
         "term": "Consumer",
@@ -44,6 +44,51 @@ NEW_COLUMN_MAPPINGS = [
         "description": "消费产品线",
         "sample_values": ["Consumer"],
         "filter_condition": "PRODUCT_CATEGORY LIKE '%Consumer%'"
+    },
+    {
+        "term": "Gaming",
+        "table_name": "statshipmentboxai",
+        "column_name": "PRODUCT_CATEGORYSUB",
+        "data_type": "VARCHAR(100)",
+        "description": "游戏品类在 FF/CategorySub 列中",
+        "sample_values": ["Gaming"],
+        "filter_condition": "PRODUCT_CATEGORYSUB = 'Gaming'"
+    },
+    {
+        "term": "LCFC",
+        "table_name": "statshipmentboxai",
+        "column_name": "PRODUCT_PFVENDOR",
+        "data_type": "VARCHAR(100)",
+        "description": "ODM 代工厂",
+        "sample_values": ["LCFC"],
+        "filter_condition": "PRODUCT_PFVENDOR = 'LCFC'"
+    },
+    {
+        "term": "Compal",
+        "table_name": "statshipmentboxai",
+        "column_name": "PRODUCT_PFVENDOR",
+        "data_type": "VARCHAR(100)",
+        "description": "ODM 代工厂",
+        "sample_values": ["Compal"],
+        "filter_condition": "PRODUCT_PFVENDOR = 'Compal'"
+    },
+    {
+        "term": "Wistron",
+        "table_name": "statshipmentboxai",
+        "column_name": "PRODUCT_PFVENDOR",
+        "data_type": "VARCHAR(100)",
+        "description": "ODM 代工厂",
+        "sample_values": ["Wistron"],
+        "filter_condition": "PRODUCT_PFVENDOR = 'Wistron'"
+    },
+    {
+        "term": "Quanta",
+        "table_name": "statshipmentboxai",
+        "column_name": "PRODUCT_PFVENDOR",
+        "data_type": "VARCHAR(100)",
+        "description": "ODM 代工厂",
+        "sample_values": ["Quanta"],
+        "filter_condition": "PRODUCT_PFVENDOR = 'Quanta'"
     },
     {
         "term": "产品名称",
@@ -123,15 +168,16 @@ def update_column_mappings():
                 term_id = result[0]
                 cursor.execute("""
                     INSERT INTO column_mappings
-                    (term_id, table_name, column_name, data_type, description, sample_values)
-                    VALUES (?, ?, ?, ?, ?, ?)
+                    (term_id, table_name, column_name, data_type, description, sample_values, filter_condition)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
                 """, (
                     term_id,
                     mapping["table_name"],
                     mapping["column_name"],
                     mapping["data_type"],
                     mapping["description"],
-                    json.dumps(mapping["sample_values"])
+                    json.dumps(mapping["sample_values"]),
+                    mapping.get("filter_condition")
                 ))
                 print(f"[OK] 已添加列映射：{mapping['term']} -> {mapping['table_name']}.{mapping['column_name']}")
             else:

@@ -28,7 +28,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, Field
-from transformers import BertModel, BertTokenizerFast
+from transformers import BertConfig, BertModel, BertTokenizerFast
 from torchcrf import CRF
 
 # 设置 HF 镜像 (国内用户)
@@ -93,7 +93,11 @@ class BertCRFNER(nn.Module):
     def __init__(self, model_name, num_labels, dropout=0.1):
         super().__init__()
         self.num_labels = num_labels
-        self.bert = BertModel.from_pretrained(model_name)
+        # The checkpoint below already contains the fine-tuned BERT weights.
+        # Build BERT from config only, then load all weights from the local
+        # trusted checkpoint. This avoids fragile HuggingFace .bin loading
+        # behavior across torch/transformers versions.
+        self.bert = BertModel(BertConfig.from_pretrained(model_name))
         self.dropout = nn.Dropout(dropout)
         self.classifier = nn.Linear(self.bert.config.hidden_size, num_labels)
         self.crf = CRF(num_labels, batch_first=True)

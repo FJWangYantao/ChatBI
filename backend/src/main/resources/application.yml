@@ -57,6 +57,15 @@ spring:
 # ChatBI 模型配置（可覆盖 spring.ai.openai.chat.options）
 # 各 Agent 可选覆盖，不配置则用 default
 chatbi:
+  experiment:
+    # 消融实验开关，默认全开即 Full ChatBI。
+    enable_schema_context: true
+    enable_mcp_terms: true
+    enable_mcp_time: true
+    enable_mcp_col_mapping: true
+    enable_mcp_strict: true
+    enable_sql_correction: true
+
   model:
     default: google/gemini-2.5-flash
     temperature: 0.1
@@ -77,6 +86,11 @@ chatbi:
       query-rewrite: # Query Rewriting Agent（不配则用 default 模型）
 
 # 服务器配置
+  trace:
+    enabled: ${CHATBI_TRACE_ENABLED:true}
+    retention-days: ${CHATBI_TRACE_RETENTION_DAYS:7}
+    max-field-chars: ${CHATBI_TRACE_MAX_FIELD_CHARS:1048576}
+
 server:
   port: ${SERVER_PORT:8080}
   servlet:

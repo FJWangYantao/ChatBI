@@ -1,0 +1,53 @@
+{
+  "test_time": "2026-05-16T18:04:58.413648",
+  "config": {
+    "backend": "http://localhost:8080/api",
+    "provider": "deepseek",
+    "model": "deepseek-v4-flash",
+    "thinking": false
+  },
+  "results": [
+    {
+      "id": "Q001",
+      "question": "2024年4月所有产品的出货量一共多少？",
+      "first_token_ms": 7788,
+      "total_duration_ms": 13567,
+      "sql_execution_success": null,
+      "generated_sql": "SELECT SUM(Volume) AS total_volume FROM statshipmentboxai WHERE Year = 2024 AND Month = 4;",
+      "prompt_tokens": 5832,
+      "completion_tokens": 368,
+      "total_tokens": 6200,
+      "cache_hit_tokens": 5760,
+      "cache_miss_tokens": 72,
+      "error": ""
+    },
+    {
+      "id": "Q002",
+      "question": "23财年消费NB 后半年一共出了多少货？",
+      "first_token_ms": 10986,
+      "total_duration_ms": 22735,
+      "sql_execution_success": null,
+      "generated_sql": "SELECT 'PRODUCT_CATEGORYSUB' AS field_name, PRODUCT_CATEGORYSUB AS field_value FROM statshipmentboxai GROUP BY PRODUCT_CATEGORYSUB UNION ALL SELECT 'FiscalYear', CAST(FiscalYear AS CHAR) FROM statshipmentboxai GROUP BY FiscalYear UNION ALL SELECT 'FiscalQuarter', CAST(FiscalQuarter AS CHAR) FROM statshipmentboxai GROUP BY FiscalQuarter ORDER BY field_name, field_value",
+      "prompt_tokens": 5839,
+      "completion_tokens": 452,
+      "total_tokens": 6291,
+      "cache_hit_tokens": 5760,
+      "cache_miss_tokens": 79,
+      "error": ""
+    },
+    {
+      "id": "Q003",
+      "question": "FY23全年所有产品的出货量",
+      "first_token_ms": 6769,
+      "total_duration_ms": 13105,
+      "sql_execution_success": null,
+      "generated_sql": "SELECT PRODUCT_NAME, SUM(Volume) AS total_volume\nFROM statshipmentboxai\nWHERE FiscalYear = 2023\nGROUP BY PRODUCT_NAME\nORDER BY total_volume DESC",
+      "prompt_tokens": 5822,
+      "completion_tokens": 226,
+      "total_tokens": 6048,
+      "cache_hit_tokens": 5760,
+      "cache_miss_tokens": 62,
+      "error": ""
+    }
+  ]
+}

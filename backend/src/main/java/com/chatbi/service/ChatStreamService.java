@@ -1,17 +1,30 @@
 package com.chatbi.service;
 
 import com.chatbi.config.ModelOptionsProvider;
+import com.chatbi.context.LLMConfigContext;
 import com.chatbi.context.SseEmitterContext;
 import com.chatbi.dto.*;
 import com.chatbi.factory.DynamicChatClientFactory;
 import com.chatbi.service.enhancement.PromptEnhancementManager;
+import com.chatbi.service.planning.engine.PlanningWorkflowEngine;
+import com.chatbi.service.planning.engine.PlanningWorkflowState;
+import com.chatbi.trace.TraceContext;
+import com.chatbi.trace.TraceService;
+import com.chatbi.trace.TracedChatClientService;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
@@ -22,6 +35,16 @@ import java.util.regex.Pattern;
 @Slf4j
 @Service
 public class ChatStreamService {
+
+    private static final ThreadLocal<Map<String, Object>> QueryModeUsageHolder = new ThreadLocal<>();
+
+    public static Map<String, Object> getUsageHolder() {
+        return QueryModeUsageHolder.get();
+    }
+
+    public static void setUsageHolder(Map<String, Object> usage) {
+        QueryModeUsageHolder.set(usage);
+    }
 
     private final DynamicChatClientFactory chatClientFactory;
     private final ConversationService conversationService;
@@ -38,6 +61,10 @@ public class ChatStreamService {
     private final SQLCorrectionAgent sqlCorrectionAgent;
     private final Text2SQLAgent text2SQLAgent;
     private final QueryRewriteService queryRewriteService;
+    private final TraceService traceService;
+    private final TracedChatClientService tracedChatClientService;
+    private final PlanningWorkflowEngine workflowEngine;
+    private final boolean planningEngineEnabled;
 
     public ChatStreamService(
             DynamicChatClientFactory chatClientFactory,
@@ -54,7 +81,11 @@ public class ChatStreamService {
             ReadSchemaStructureService schemaService,
             SQLCorrectionAgent sqlCorrectionAgent,
             Text2SQLAgent text2SQLAgent,
-            QueryRewriteService queryRewriteService
+            QueryRewriteService queryRewriteService,
+            TraceService traceService,
+            TracedChatClientService tracedChatClientService,
+            PlanningWorkflowEngine workflowEngine,
+            @Value("${planning.engine.enabled:true}") boolean planningEngineEnabled
     ) {
         this.chatClientFactory = chatClientFactory;
         this.conversationService = conversationService;
@@ -71,6 +102,10 @@ public class ChatStreamService {
         this.sqlCorrectionAgent = sqlCorrectionAgent;
         this.text2SQLAgent = text2SQLAgent;
         this.queryRewriteService = queryRewriteService;
+        this.traceService = traceService;
+        this.tracedChatClientService = tracedChatClientService;
+        this.workflowEngine = workflowEngine;
+        this.planningEngineEnabled = planningEngineEnabled;
     }
 
     /**
@@ -100,6 +135,15 @@ public class ChatStreamService {
                 var newConv = conversationService.createConversation(title);
                 conversationId = newConv.getConversationId();
             }
+            var llmConfig = com.chatbi.context.LLMConfigContext.get();
+            traceService.startSession(
+                    TraceContext.get(),
+                    conversationId,
+                    message,
+                    agentType,
+                    llmConfig != null ? llmConfig.getProvider() : null,
+                    llmConfig != null ? llmConfig.getModelName() : null,
+                    llmConfig != null ? llmConfig.getBaseUrl() : null);
             conversationService.saveMessage(conversationId, "user", message, null);
 
             // 路由到查数模式
@@ -270,17 +314,23 @@ public class ChatStreamService {
             // 7. 发送完成事件
             long duration = System.currentTimeMillis() - startTime;
             emitDone(emitter, conversationId, duration);
+            traceService.finishSession(TraceContext.get(), "success", duration, null);
             completed.set(true);
             emitter.complete();
 
         } catch (Exception e) {
             log.error("流式处理失败: {}", e.getMessage(), e);
+            traceService.finishSession(TraceContext.get(), "error", System.currentTimeMillis() - startTime, e.getMessage());
             if (!completed.get()) {
                 try {
                     emitError(emitter, "PROCESSING_ERROR", e.getMessage(), "fatal");
                     emitter.complete();
                 } catch (Exception ignored) {
                 }
+            }
+        } finally {
+            if (!completed.get() && SseEmitterContext.isDisconnected()) {
+                traceService.finishSession(TraceContext.get(), "cancelled", System.currentTimeMillis() - startTime, "client disconnected");
             }
         }
     }
@@ -296,10 +346,10 @@ public class ChatStreamService {
         // 使用同步 .call()（WebClient 流式 SSL 握手与 OpenRouter 不兼容）
         // 然后通过 emitTextDeltaFull 分块推送，模拟流式效果
         // 注意：不再调用 .options()，使用 createChatClient 中设置的 defaultOptions
-        String response = chatClient.prompt()
+        String response = tracedChatClientService.call("chat", message, () -> chatClient.prompt()
                 .user(message)
                 .call()
-                .content();
+                .content());
 
         emitTextDeltaFull(emitter, response);
         return response;
@@ -307,7 +357,14 @@ public class ChatStreamService {
 
     // ─── DATA_QUERY / HYBRID / DATA_ANALYSIS: Agent 协同 ──────
 
-    private String handleDataAnalysisStream(SseEmitter emitter, String promptToUse, String originalQuestion, List<MessageTag> tags, List<Map<String, Object>> collectedSteps) throws IOException {
+    /**
+     * 数据分析类请求的核心处理方法。
+     *
+     * <p>自 2026-05 对齐论文：供 {@code ChatDataAnalysisStreamService} 作为 Facade 入口调用，
+     * 因此将原 private 改为 public。内部行为未变，仍按论文描述的 4 阶段依次执行：
+     * ① 澄清确认 → ② 规划执行 → ③ 数据校验 → ④ 后续建议。
+     */
+    public String handleDataAnalysisStream(SseEmitter emitter, String promptToUse, String originalQuestion, List<MessageTag> tags, List<Map<String, Object>> collectedSteps) throws IOException {
         // 澄清检查
         emitStatus(emitter, "clarification", "正在分析问题...", 3, 5);
         long clarifyStartTime = System.currentTimeMillis();
@@ -373,39 +430,72 @@ public class ChatStreamService {
         });
 
         try {
-            // 调用流式版 PlanningAgent：文本 token 实时转发，SQL 流式通过 tag 回调
-            log.info("[handleDataAnalysisStream] 开始调用 planWithToolsStreaming, promptLength={}", promptToUse.length());
-
-            toolResult = planningAgent.planWithToolsStreaming(
-                    promptToUse,
-                    delta -> {
-                        try {
-                            String filtered = reasoningFilter.filter(delta);
-                            if (filtered != null && !filtered.isEmpty()) {
-                                emitTextDelta(emitter, filtered);
-                            }
-                        } catch (IOException e) {
-                            log.warn("文本 delta 发送失败: {}", e.getMessage());
+            // 调用流式版 PlanningAgent / PlanningWorkflowEngine
+            if (planningEngineEnabled) {
+                // ─── 论文对齐路径：通过 PlanningWorkflowEngine 状态机驱动 ───
+                log.info("[handleDataAnalysisStream] 通过 WorkflowEngine 执行, promptLength={}", promptToUse.length());
+                PlanningWorkflowState wfState = new PlanningWorkflowState();
+                wfState.setQuestion(promptToUse);
+                wfState.setEmitter(emitter);
+                wfState.setOnTextDelta(delta -> {
+                    try {
+                        String filtered = reasoningFilter.filter(delta);
+                        if (filtered != null && !filtered.isEmpty()) {
+                            emitTextDelta(emitter, filtered);
                         }
-                    },
-                    event -> {
-                        // 同上 tag 回调（PlanningAgent 内部也可能发送 tag 事件）
-                        switch (event.eventType()) {
-                            case "start" -> emitTagStart(emitter, event.id(), event.type(), event.title());
-                            case "delta" -> emitTagDelta(emitter, event.id(), event.delta());
-                            case "end"   -> emitTagEnd(emitter, event.id(), event.type(), event.title(), event.content());
-                        }
-                    },
-                    statusMessage -> {
-                        // 状态回调：更新共享状态 + 立即发送到前端
-                        currentStatus.set(statusMessage);
-                        try {
-                            emitStatus(emitter, "planning", statusMessage, 4, 5);
-                        } catch (Exception e) {
-                            log.debug("状态更新发送失败: {}", e.getMessage());
-                        }
+                    } catch (IOException e) {
+                        log.warn("文本 delta 发送失败: {}", e.getMessage());
                     }
-            );
+                });
+                wfState.setOnTagEvent(event -> {
+                    switch (event.eventType()) {
+                        case "start" -> emitTagStart(emitter, event.id(), event.type(), event.title());
+                        case "delta" -> emitTagDelta(emitter, event.id(), event.delta());
+                        case "end"   -> emitTagEnd(emitter, event.id(), event.type(), event.title(), event.content());
+                    }
+                });
+                wfState.setOnStatusChange(statusMessage -> {
+                    currentStatus.set(statusMessage);
+                    try {
+                        emitStatus(emitter, "planning", statusMessage, 4, 5);
+                    } catch (Exception e) {
+                        log.debug("状态更新发送失败: {}", e.getMessage());
+                    }
+                });
+                wfState.setMaxRounds(10);
+                toolResult = workflowEngine.run(wfState);
+            } else {
+                // ─── 兼容路径：直接调用 PlanningAgent 内联循环 ───
+                log.info("[handleDataAnalysisStream] 通过 PlanningAgent 直接执行 (engine disabled), promptLength={}", promptToUse.length());
+                toolResult = planningAgent.planWithToolsStreaming(
+                        promptToUse,
+                        delta -> {
+                            try {
+                                String filtered = reasoningFilter.filter(delta);
+                                if (filtered != null && !filtered.isEmpty()) {
+                                    emitTextDelta(emitter, filtered);
+                                }
+                            } catch (IOException e) {
+                                log.warn("文本 delta 发送失败: {}", e.getMessage());
+                            }
+                        },
+                        event -> {
+                            switch (event.eventType()) {
+                                case "start" -> emitTagStart(emitter, event.id(), event.type(), event.title());
+                                case "delta" -> emitTagDelta(emitter, event.id(), event.delta());
+                                case "end"   -> emitTagEnd(emitter, event.id(), event.type(), event.title(), event.content());
+                            }
+                        },
+                        statusMessage -> {
+                            currentStatus.set(statusMessage);
+                            try {
+                                emitStatus(emitter, "planning", statusMessage, 4, 5);
+                            } catch (Exception e) {
+                                log.debug("状态更新发送失败: {}", e.getMessage());
+                            }
+                        }
+                );
+            }
         } catch (Exception e) {
             log.error("[planWithToolsStreaming] 流式 Function Calling 失败: {}", e.getMessage(), e);
         } catch (Throwable t) {
@@ -711,7 +801,18 @@ public class ChatStreamService {
         if (SseEmitterContext.isDisconnected()) {
             return;
         }
-        StreamEventData.DoneEventData data = new StreamEventData.DoneEventData(conversationId, totalDuration);
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("conversationId", conversationId);
+        data.put("totalDuration", totalDuration);
+        data.put("traceId", TraceContext.get());
+
+        // 附加 token usage 信息（如果有）
+        Map<String, Object> usage = QueryModeUsageHolder.get();
+        if (usage != null && !usage.isEmpty()) {
+            data.put("usage", usage);
+            QueryModeUsageHolder.remove();
+        }
+
         safeSend(emitter, SseEmitter.event().name("done").data(objectMapper.writeValueAsString(data)));
     }
 
@@ -993,6 +1094,133 @@ public class ChatStreamService {
         return message.matches(".*生成.{0,20}报告.*");
     }
 
+    private void streamQueryModeSqlNative(String prompt, StringBuilder sqlBuilder,
+                                          SseEmitter emitter, String tagId) {
+        LLMConfigContext.LLMConfig config = LLMConfigContext.get();
+        if (config == null || config.getApiKey() == null || config.getApiKey().isBlank()
+                || config.getModelName() == null || config.getModelName().isBlank()) {
+            throw new IllegalStateException("未检测到完整的 LLM 配置，无法调用原生 Text2SQL 接口");
+        }
+
+        String baseUrl = config.getBaseUrl();
+        if (baseUrl == null || baseUrl.isBlank()) {
+            baseUrl = getDefaultLlmBaseUrl(config.getProvider());
+        }
+        String endpoint = buildChatCompletionsEndpoint(baseUrl);
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("model", config.getModelName());
+        body.put("stream", true);
+        body.put("stream_options", Map.of("include_usage", true));
+        body.put("temperature", 0.0);
+        body.put("messages", List.of(Map.of(
+                "role", "user",
+                "content", prompt
+        )));
+        String thinkingType = "enabled".equalsIgnoreCase(config.getThinking()) ? "enabled" : "disabled";
+        body.put("thinking", Map.of("type", thinkingType));
+
+        try {
+            String requestJson = objectMapper.writeValueAsString(body);
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(endpoint))
+                    .timeout(Duration.ofSeconds(240))
+                    .header("Authorization", "Bearer " + config.getApiKey())
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(requestJson))
+                    .build();
+
+            log.info("[QueryModeNative] POST {}, model={}, thinking={}", endpoint, config.getModelName(), thinkingType);
+            HttpClient client = HttpClient.newBuilder()
+                    .connectTimeout(Duration.ofSeconds(30))
+                    .build();
+            HttpResponse<java.util.stream.Stream<String>> response =
+                    client.send(request, HttpResponse.BodyHandlers.ofLines());
+
+            if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                String errorBody = response.body()
+                        .limit(20)
+                        .reduce("", (a, b) -> a + b + "\n");
+                throw new IllegalStateException("LLM 请求失败: HTTP " + response.statusCode() + " " + errorBody);
+            }
+
+            Map<String, Object> usageCollector = new LinkedHashMap<>();
+            response.body().forEach(line -> handleQueryModeNativeSseLine(line, sqlBuilder, emitter, tagId, usageCollector));
+
+            // 将 usage 信息存入 ThreadLocal 供 done 事件使用
+            if (!usageCollector.isEmpty()) {
+                QueryModeUsageHolder.set(usageCollector);
+            }
+        } catch (Exception e) {
+            if (e instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new RuntimeException("原生 Text2SQL 流式调用失败: " + e.getMessage(), e);
+        }
+    }
+
+    private void handleQueryModeNativeSseLine(String line, StringBuilder sqlBuilder,
+                                              SseEmitter emitter, String tagId, Map<String, Object> usageCollector) {
+        if (line == null) return;
+        String trimmed = line.trim();
+        if (!trimmed.startsWith("data:")) return;
+
+        String data = trimmed.substring(5).trim();
+        if (data.isEmpty() || "[DONE]".equals(data)) return;
+
+        try {
+            JsonNode root = objectMapper.readTree(data);
+
+            // 解析 usage（流式最后一个chunk包含）
+            JsonNode usageNode = root.path("usage");
+            if (usageNode.isObject()) {
+                if (usageNode.has("prompt_tokens"))
+                    usageCollector.put("prompt_tokens", usageNode.get("prompt_tokens").asInt());
+                if (usageNode.has("completion_tokens"))
+                    usageCollector.put("completion_tokens", usageNode.get("completion_tokens").asInt());
+                if (usageNode.has("total_tokens"))
+                    usageCollector.put("total_tokens", usageNode.get("total_tokens").asInt());
+                if (usageNode.has("prompt_cache_hit_tokens"))
+                    usageCollector.put("prompt_cache_hit_tokens", usageNode.get("prompt_cache_hit_tokens").asInt());
+                if (usageNode.has("prompt_cache_miss_tokens"))
+                    usageCollector.put("prompt_cache_miss_tokens", usageNode.get("prompt_cache_miss_tokens").asInt());
+            }
+
+            JsonNode choices = root.path("choices");
+            if (!choices.isArray() || choices.isEmpty()) return;
+
+            JsonNode delta = choices.get(0).path("delta");
+            String token = delta.path("content").asText("");
+            if (token == null || token.isEmpty()) return;
+
+            sqlBuilder.append(token);
+            emitTagDelta(emitter, tagId, token);
+        } catch (Exception e) {
+            log.debug("[QueryModeNative] 忽略无法解析的 SSE 行: {}", data, e);
+        }
+    }
+
+    private String buildChatCompletionsEndpoint(String baseUrl) {
+        String normalized = baseUrl.trim();
+        while (normalized.endsWith("/")) {
+            normalized = normalized.substring(0, normalized.length() - 1);
+        }
+        if (normalized.endsWith("/chat/completions")) {
+            return normalized;
+        }
+        return normalized + "/chat/completions";
+    }
+
+    private String getDefaultLlmBaseUrl(String provider) {
+        if ("deepseek".equals(provider)) {
+            return "https://api.deepseek.com";
+        }
+        if ("openrouter".equals(provider)) {
+            return "https://openrouter.ai/api/v1";
+        }
+        return "https://api.openai.com/v1";
+    }
+
     /**
      * 处理查数模式：仅生成 SQL，不自动执行
      */
@@ -1023,20 +1251,14 @@ public class ChatStreamService {
             String systemPrompt = text2SQLAgent.buildSqlPromptWithMCP(query, schemaInfo);
             log.info("[QueryMode] Prompt 构建完成（含 MCP 增强），实际Prompt:\n {}", systemPrompt.toString());
 
-            // 动态创建 ChatClient 并流式生成 SQL
-            log.info("[QueryMode] 开始调用 AI 生成 SQL");
-            ChatClient chatClient = chatClientFactory.createChatClient("text2sql");
+            // Spring AI 1.0.0-M4 cannot pass OpenAI extra_body fields.
+            // QueryMode uses a native OpenAI-compatible stream so we can send provider-specific thinking options.
+            log.info("[QueryMode] 开始调用原生 OpenAI-compatible API 生成 SQL");
             try {
-                // 注意：不再调用 .options()，使用 createChatClient 中设置的 defaultOptions（前端配置）
-                var sqlFlux = chatClient.prompt()
-                        .user(systemPrompt)
-                        .stream()
-                        .content();
-
-                sqlFlux.doOnNext(token -> {
-                    sqlBuilder.append(token);
-                    emitTagDelta(emitter, tagId, token);
-                }).blockLast();
+                tracedChatClientService.stream("text2sql", systemPrompt, () -> {
+                    streamQueryModeSqlNative(systemPrompt, sqlBuilder, emitter, tagId);
+                    return sqlBuilder.toString();
+                });
 
                 log.info("[QueryMode] AI 调用完成，生成的 SQL 长度: {}", sqlBuilder.length());
             } catch (Exception e) {

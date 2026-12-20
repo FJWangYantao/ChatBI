@@ -5,6 +5,7 @@ import com.chatbi.dto.ChatResponse;
 import com.chatbi.dto.MessageDTO;
 import com.chatbi.dto.MessageTag;
 import com.chatbi.factory.DynamicChatClientFactory;
+import com.chatbi.trace.TracedChatClientService;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -22,6 +23,7 @@ public class ReportAgent {
     private final ModelOptionsProvider modelOptions;
     private final ConversationService conversationService;
     private final ObjectMapper objectMapper;
+    private final TracedChatClientService tracedChatClientService;
 
     /** 表格数据最大行数，防止 token 溢出 */
     private static final int MAX_TABLE_ROWS = 50;
@@ -31,11 +33,13 @@ public class ReportAgent {
     public ReportAgent(DynamicChatClientFactory chatClientFactory,
                        ModelOptionsProvider modelOptions,
                        ConversationService conversationService,
-                       ObjectMapper objectMapper) {
+                       ObjectMapper objectMapper,
+                       TracedChatClientService tracedChatClientService) {
         this.chatClientFactory = chatClientFactory;
         this.modelOptions = modelOptions;
         this.conversationService = conversationService;
         this.objectMapper = objectMapper;
+        this.tracedChatClientService = tracedChatClientService;
     }
 
     /**
@@ -203,10 +207,10 @@ public class ReportAgent {
 
         ChatClient chatClient = chatClientFactory.createChatClient("report");
         // 注意：不再调用 .options()，使用 createChatClient 中设置的 defaultOptions（前端配置）
-        return chatClient.prompt()
+        return tracedChatClientService.call("report", prompt, () -> chatClient.prompt()
                 .user(prompt)
                 .call()
-                .content();
+                .content());
     }
 
     /**
@@ -265,10 +269,10 @@ public class ReportAgent {
 
             ChatClient chatClient = chatClientFactory.createChatClient("report");
             // 注意：不再调用 .options()，使用 createChatClient 中设置的 defaultOptions（前端配置）
-            String insightJson = chatClient.prompt()
+            String insightJson = tracedChatClientService.call("report", prompt, () -> chatClient.prompt()
                     .user(prompt)
                     .call()
-                    .content();
+                    .content());
 
             Map<String, Object> insight = parseInsightJson(insightJson);
             if (insight == null) {
@@ -309,10 +313,10 @@ public class ReportAgent {
 
         ChatClient chatClient = chatClientFactory.createChatClient("report");
         // 注意：不再调用 .options()，使用 createChatClient 中设置的 defaultOptions（前端配置）
-        return chatClient.prompt()
+        return tracedChatClientService.call("report", prompt, () -> chatClient.prompt()
                 .user(prompt)
                 .call()
-                .content();
+                .content());
     }
 
     // ─── JSON 解析 ────────────────────────────────────────────────────────

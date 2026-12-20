@@ -2,6 +2,7 @@ package com.chatbi.service;
 
 import com.chatbi.config.ModelOptionsProvider;
 import com.chatbi.factory.DynamicChatClientFactory;
+import com.chatbi.trace.TracedChatClientService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -20,12 +21,15 @@ public class ChartRecommendationAgent {
     private final DynamicChatClientFactory chatClientFactory;
     private final ModelOptionsProvider modelOptions;
     private final ObjectMapper objectMapper;
+    private final TracedChatClientService tracedChatClientService;
 
     public ChartRecommendationAgent(DynamicChatClientFactory chatClientFactory,
-                                    ModelOptionsProvider modelOptions) {
+                                    ModelOptionsProvider modelOptions,
+                                    TracedChatClientService tracedChatClientService) {
         this.chatClientFactory = chatClientFactory;
         this.modelOptions = modelOptions;
         this.objectMapper = new ObjectMapper();
+        this.tracedChatClientService = tracedChatClientService;
     }
 
     /**
@@ -173,10 +177,10 @@ public class ChartRecommendationAgent {
     private String callLLM(String prompt) throws Exception {
         log.info("[ChartRecommendation] 发送给 LLM 的完整 prompt:\n{}", prompt);
         ChatClient chatClient = chatClientFactory.createChatClient("chart-recommendation");
-        String response = chatClient.prompt()
+        String response = tracedChatClientService.call("chart-recommendation", prompt, () -> chatClient.prompt()
                 .user(prompt)
                 .call()
-                .content();
+                .content());
         log.info("[ChartRecommendation] LLM 原始响应:\n{}", response);
         return response;
     }

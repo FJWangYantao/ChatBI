@@ -4,6 +4,7 @@ import com.chatbi.context.LLMConfigContext;
 import com.chatbi.dto.MessageTag;
 import com.chatbi.dto.QueryResult;
 import com.chatbi.factory.DynamicChatClientFactory;
+import com.chatbi.trace.TracedChatClientService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -34,6 +35,7 @@ public class DiagnosticService {
     private final ReadSchemaStructureService schemaService;
     private final DynamicJdbcTemplateProvider jdbcTemplateProvider;
     private final ChartTypeService chartTypeService;
+    private final TracedChatClientService tracedChatClientService;
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final HttpClient httpClient = buildHttpClient();
 
@@ -55,12 +57,14 @@ public class DiagnosticService {
             DynamicChatClientFactory chatClientFactory,
             ReadSchemaStructureService schemaService,
             DynamicJdbcTemplateProvider jdbcTemplateProvider,
-            ChartTypeService chartTypeService
+            ChartTypeService chartTypeService,
+            TracedChatClientService tracedChatClientService
     ) {
         this.chatClientFactory = chatClientFactory;
         this.schemaService = schemaService;
         this.jdbcTemplateProvider = jdbcTemplateProvider;
         this.chartTypeService = chartTypeService;
+        this.tracedChatClientService = tracedChatClientService;
     }
 
     /**
@@ -111,10 +115,10 @@ public class DiagnosticService {
 
         log.info("[DiagnosticService] 开始LLM调用（生成分析SQL），prompt长度: {}", analysisPrompt.length());
         long llmStart = System.currentTimeMillis();
-        String sqlsResponse = chatClient.prompt()
+        String sqlsResponse = tracedChatClientService.call("diagnostic", analysisPrompt, () -> chatClient.prompt()
                 .user(analysisPrompt)
                 .call()
-                .content();
+                .content());
         log.info("[DiagnosticService] LLM调用完成（生成分析SQL），耗时: {}ms", System.currentTimeMillis() - llmStart);
 
         // 3. 执行 SQL 并收集结果
@@ -193,6 +197,7 @@ public class DiagnosticService {
 
         long reportStart = System.currentTimeMillis();
         StringBuilder fullText = new StringBuilder();
+        String tracePromptJson = null;
 
         try {
             // 从 ThreadLocal 获取前端 LLM 配置
@@ -212,6 +217,7 @@ public class DiagnosticService {
                     "stream", true,
                     "messages", List.of(Map.of("role", "user", "content", reportPrompt))
             ));
+            tracePromptJson = requestBody;
 
             String url = baseUrl.replaceAll("/+$", "") + "/chat/completions";
             HttpRequest request = HttpRequest.newBuilder()
@@ -267,14 +273,19 @@ public class DiagnosticService {
             log.info("[DiagnosticService] 原始HTTP流式调用完成，tokenCount={}, 耗时: {}ms, 文本长度: {}",
                     tokenCount, System.currentTimeMillis() - reportStart, fullText.length());
 
+            tracedChatClientService.recordRawStream("diagnostic", tracePromptJson, fullText.toString(),
+                    System.currentTimeMillis() - reportStart, "success", null);
+
         } catch (Exception e) {
+            tracedChatClientService.recordRawStream("diagnostic", tracePromptJson, fullText.toString(),
+                    System.currentTimeMillis() - reportStart, "error", e.getMessage());
             log.warn("[DiagnosticService] 原始HTTP流式失败，降级为同步调用: {}", e.getMessage());
             try {
                 ChatClient chatClient = chatClientFactory.createChatClient("diagnostic");
-                String report = chatClient.prompt()
+                String report = tracedChatClientService.call("diagnostic", reportPrompt, () -> chatClient.prompt()
                         .user(reportPrompt)
                         .call()
-                        .content();
+                        .content());
                 fullText.append(report);
                 try { onTextDelta.accept(report); }
                 catch (Exception ex) { log.debug("[DiagnosticService] 降级推送失败: {}", ex.getMessage()); }

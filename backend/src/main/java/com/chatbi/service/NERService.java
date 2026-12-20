@@ -4,6 +4,7 @@ import com.chatbi.config.ModelOptionsProvider;
 import com.chatbi.dto.Entity;
 import com.chatbi.dto.EntityRelation;
 import com.chatbi.dto.NERResponse;
+import com.chatbi.factory.DynamicChatClientFactory;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.MDC;
@@ -37,7 +38,7 @@ public class NERService {
 
     private static final Logger logger = LoggerFactory.getLogger(NERService.class);
 
-    private final ChatClient chatClient;
+    private final DynamicChatClientFactory chatClientFactory;
     private final ModelOptionsProvider modelOptions;
     private final RestTemplate restTemplate;
     private final MCPKnowledgeService mcpKnowledgeService;
@@ -108,11 +109,11 @@ public class NERService {
     // ============ 构造函数 ============
 
     @Autowired
-    public NERService(ChatClient.Builder chatClientBuilder,
+    public NERService(DynamicChatClientFactory chatClientFactory,
                       ModelOptionsProvider modelOptions,
                       MCPKnowledgeService mcpKnowledgeService,
                       ModelPerformanceMonitor performanceMonitor) {
-        this.chatClient = chatClientBuilder.build();
+        this.chatClientFactory = chatClientFactory;
         this.modelOptions = modelOptions;
         this.restTemplate = new RestTemplate();
         this.mcpKnowledgeService = mcpKnowledgeService;
@@ -331,6 +332,7 @@ public class NERService {
             String prompt = String.format(NER_PROMPT_TEMPLATE, text);
 
             // 使用 createChatClient 中设置的 defaultOptions（前端配置）
+            ChatClient chatClient = chatClientFactory.createChatClient("ner");
             String content = chatClient.prompt()
                     .user(prompt)
                     .call()
@@ -496,7 +498,7 @@ public class NERService {
         }
 
         // LLM 兜底
-        return chatClient != null;
+        return true;
     }
 
     /**

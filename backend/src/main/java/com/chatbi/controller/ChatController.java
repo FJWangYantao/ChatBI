@@ -1,6 +1,7 @@
 package com.chatbi.controller;
 
 import com.chatbi.config.SandboxToolsConfig;
+import com.chatbi.config.RequestLoggingInterceptor;
 import com.chatbi.context.LLMConfigContext;
 import com.chatbi.dto.ChatRequest;
 import com.chatbi.dto.ChatResponse;
@@ -11,7 +12,9 @@ import com.chatbi.dto.NERResponse;
 import com.chatbi.service.SqlExecutionService;
 import com.chatbi.service.ChatStreamService;
 import com.chatbi.service.NERService;
+import com.chatbi.trace.TraceContext;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
@@ -19,9 +22,11 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 @Slf4j
@@ -48,7 +53,7 @@ public class ChatController {
      * POST /api/chat/stream
      */
     @PostMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public SseEmitter streamChat(@RequestBody ChatRequest request, HttpServletResponse response) {
+    public SseEmitter streamChat(@RequestBody ChatRequest request, HttpServletRequest httpRequest, HttpServletResponse response) {
         // 禁用所有中间层缓冲，确保 SSE 事件实时推送
         response.setHeader("X-Accel-Buffering", "no");
         response.setHeader("Cache-Control", "no-cache, no-transform");
@@ -83,9 +88,13 @@ public class ChatController {
 
         // 保存当前线程的 LLM 配置，以便在异步线程中使用
         LLMConfigContext.LLMConfig llmConfig = LLMConfigContext.get();
+        Object traceAttr = httpRequest.getAttribute(RequestLoggingInterceptor.TRACE_ID_ATTRIBUTE);
+        String traceId = traceAttr != null ? traceAttr.toString() : UUID.randomUUID().toString().substring(0, 8);
 
         CompletableFuture.runAsync(() -> {
             try {
+                TraceContext.set(traceId);
+                MDC.put(RequestLoggingInterceptor.TRACE_ID, traceId);
                 // 在异步线程中恢复 LLM 配置
                 if (llmConfig != null) {
                     LLMConfigContext.set(llmConfig);
@@ -96,6 +105,8 @@ public class ChatController {
             } finally {
                 // 清理 ThreadLocal
                 LLMConfigContext.clear();
+                TraceContext.clear();
+                MDC.remove(RequestLoggingInterceptor.TRACE_ID);
             }
         }, sseTaskExecutor);
 

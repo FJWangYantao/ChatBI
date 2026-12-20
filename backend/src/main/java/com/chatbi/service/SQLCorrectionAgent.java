@@ -4,6 +4,7 @@ import com.chatbi.config.ModelOptionsProvider;
 import com.chatbi.dto.CorrectionResult;
 import com.chatbi.dto.Entity;
 import com.chatbi.factory.DynamicChatClientFactory;
+import com.chatbi.trace.TracedChatClientService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,6 +27,7 @@ public class SQLCorrectionAgent {
     private final DynamicChatClientFactory chatClientFactory;
     private final ModelOptionsProvider modelOptions;
     private final SQLValidationService sqlValidationService;
+    private final TracedChatClientService tracedChatClientService;
 
     @Value("${sql-correction.enabled:true}")
     private boolean enabled;
@@ -41,10 +43,12 @@ public class SQLCorrectionAgent {
 
     public SQLCorrectionAgent(DynamicChatClientFactory chatClientFactory,
                               ModelOptionsProvider modelOptions,
-                              SQLValidationService sqlValidationService) {
+                              SQLValidationService sqlValidationService,
+                              TracedChatClientService tracedChatClientService) {
         this.chatClientFactory = chatClientFactory;
         this.modelOptions = modelOptions;
         this.sqlValidationService = sqlValidationService;
+        this.tracedChatClientService = tracedChatClientService;
     }
 
     private static final String SQL_SEPARATOR = "###SQL_SEPARATOR###";
@@ -118,12 +122,12 @@ public class SQLCorrectionAgent {
         String finalSQL = cleanSql;
         boolean corrected = false;
 
-        // 3. 规则驱动的智能纠错（仅在发现错误时执行）
-        if (ruleBasedCorrectionEnabled && !validationErrors.isEmpty()) {
+        // 3. 规则驱动的确定性纠错，即使校验没有报错也执行
+        if (ruleBasedCorrectionEnabled) {
             log.info("开始规则驱动的智能纠错");
-            var ruleCorrected = applyRuleBasedCorrections(cleanSql);
+            var ruleCorrected = applyRuleBasedCorrections(finalSQL);
             log.info("规则驱动的智能纠错完成，结果: {}", ruleCorrected);
-            if (ruleCorrected != null && !ruleCorrected.equals(cleanSql)) {
+            if (ruleCorrected != null && !ruleCorrected.equals(finalSQL)) {
                 finalSQL = ruleCorrected;
                 corrected = true;
                 corrections.add(new CorrectionResult.CorrectionItem(
@@ -187,10 +191,10 @@ public class SQLCorrectionAgent {
 
             ChatClient chatClient = chatClientFactory.createChatClient("sql-correction");
             // 注意：不再调用 .options()，使用 createChatClient 中设置的 defaultOptions（前端配置）
-            String response = chatClient.prompt()
+            String response = tracedChatClientService.call("sql-correction", prompt, () -> chatClient.prompt()
                     .user(prompt)
                     .call()
-                    .content();
+                    .content());
 
             if (response != null && !response.trim().isEmpty()) {
                 String corrected = cleanSql(response);
@@ -224,9 +228,29 @@ public class SQLCorrectionAgent {
      */
     private String applyRuleBasedCorrections(String sql) {
         String result = sql;
+        result = result.replaceAll("(?i)\\bstat_shipment_box_ai\\b", "statshipmentboxai");
+        result = result.replaceAll("(?i)\\bstatsshipmentboxai\\b", "statshipmentboxai");
+        result = rewriteWindowFunctionWhereFilter(result);
         // 跨年 Month BETWEEN 3 AND 1 修正为合理逻辑（需结合 Year）
         // 简单模式：Month BETWEEN 1 AND 12 且 start>end 时，可能是跨年，此处仅做提示，不自动改写（易误伤）
         // AND/OR 优先级：WHERE a AND b OR c 应加括号，但自动加括号较复杂，交由 AI 处理
         return result;
+    }
+
+    private String rewriteWindowFunctionWhereFilter(String sql) {
+        Pattern pattern = Pattern.compile(
+                "(?is)\\s+WHERE\\s+ROW_NUMBER\\s*\\(\\s*\\)\\s*OVER\\s*\\([^)]*\\)\\s*<=\\s*(\\d+)\\s*;?\\s*$");
+        var matcher = pattern.matcher(sql);
+        if (!matcher.find()) {
+            return sql;
+        }
+
+        String prefix = sql.substring(0, matcher.start()).trim();
+        String limit = matcher.group(1);
+        if (!Pattern.compile("(?is)\\bAS\\s+ranking\\b").matcher(prefix).find()) {
+            return sql;
+        }
+
+        return "SELECT * FROM (\n" + prefix + "\n) ranked\nWHERE ranking <= " + limit;
     }
 }

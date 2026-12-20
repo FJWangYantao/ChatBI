@@ -19,7 +19,8 @@ public class RequestLoggingInterceptor implements HandlerInterceptor {
 
     private static final Logger log = LoggerFactory.getLogger(RequestLoggingInterceptor.class);
 
-    private static final String TRACE_ID = "traceId";
+    public static final String TRACE_ID = "traceId";
+    public static final String TRACE_ID_ATTRIBUTE = "traceId";
     private static final String START_TIME = "startTime";
 
     @Override
@@ -27,7 +28,7 @@ public class RequestLoggingInterceptor implements HandlerInterceptor {
         String traceId = UUID.randomUUID().toString().substring(0, 8);
         MDC.put(TRACE_ID, traceId);
         request.setAttribute(START_TIME, System.currentTimeMillis());
-        request.setAttribute(TRACE_ID, traceId);
+        request.setAttribute(TRACE_ID_ATTRIBUTE, traceId);
 
         return true;
     }
@@ -35,7 +36,7 @@ public class RequestLoggingInterceptor implements HandlerInterceptor {
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response,
                                Object handler, Exception ex) {
-        String traceId = (String) request.getAttribute(TRACE_ID);
+        String traceId = (String) request.getAttribute(TRACE_ID_ATTRIBUTE);
         Long startTime = (Long) request.getAttribute(START_TIME);
         long duration = startTime != null ? System.currentTimeMillis() - startTime : 0;
 

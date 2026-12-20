@@ -10,6 +10,7 @@ import com.chatbi.service.CodeAgent;
 import com.chatbi.service.FormattingAgent;
 import com.chatbi.service.MCPSandboxService;
 import com.chatbi.service.Text2SQLAgent;
+import com.chatbi.trace.TraceContext;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.extern.slf4j.Slf4j;
@@ -785,6 +786,7 @@ public class SandboxToolsConfig {
 
                     // 捕获主线程的 LLM 配置
                     final LLMConfigContext.LLMConfig parentConfig = LLMConfigContext.get();
+                    final String parentTraceId = TraceContext.get();
 
                     // 并行提交所有子任务
                     List<CompletableFuture<com.chatbi.dto.SubTaskResult>> futures = new ArrayList<>();
@@ -836,9 +838,13 @@ public class SandboxToolsConfig {
                                     () -> {
                                         try {
                                             LLMConfigContext.set(parentConfig);
+                                            if (parentTraceId != null) {
+                                                TraceContext.set(parentTraceId);
+                                            }
                                             return codeAgent.execute(description, dataRefId, cols, preview, holder, taskIdx, taskTitle, cancelled);
                                         } finally {
                                             LLMConfigContext.clear();
+                                            TraceContext.clear();
                                         }
                                     },
                                     executor));

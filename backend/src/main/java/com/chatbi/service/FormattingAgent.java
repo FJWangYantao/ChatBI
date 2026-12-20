@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import com.chatbi.context.SseEmitterContext;
 import com.chatbi.dto.StreamingTagEvent;
+import com.chatbi.trace.TracedChatClientService;
 
 import java.time.Duration;
 import java.util.*;
@@ -31,13 +32,16 @@ public class FormattingAgent {
     private final DynamicChatClientFactory chatClientFactory;
     private final ChatStreamService chatStreamService;
     private final ModelOptionsProvider modelOptions;
+    private final TracedChatClientService tracedChatClientService;
 
     public FormattingAgent(DynamicChatClientFactory chatClientFactory,
                           ChatStreamService chatStreamService,
-                          ModelOptionsProvider modelOptions) {
+                          ModelOptionsProvider modelOptions,
+                          TracedChatClientService tracedChatClientService) {
         this.chatClientFactory = chatClientFactory;
         this.chatStreamService = chatStreamService;
         this.modelOptions = modelOptions;
+        this.tracedChatClientService = tracedChatClientService;
     }
 
     /**
@@ -171,7 +175,8 @@ public class FormattingAgent {
 
         ChatClient chatClient = chatClientFactory.createChatClient("formatting");
 
-        chatClient.prompt()
+        tracedChatClientService.stream("formatting", systemPrompt + "\n" + userMessage, () -> {
+            chatClient.prompt()
                 .system(systemPrompt)
                 .user(userMessage)
                 .stream()
@@ -183,6 +188,8 @@ public class FormattingAgent {
                     }
                 })
                 .blockLast();
+            return accumulator.toString();
+        });
     }
 
     /**
@@ -193,11 +200,11 @@ public class FormattingAgent {
         String userMessage = "请将以下 Python 输出格式化为 Markdown：\n\n" + stdout;
 
         ChatClient chatClient = chatClientFactory.createChatClient("formatting");
-        return chatClient.prompt()
+        return tracedChatClientService.call("formatting", systemPrompt + "\n" + userMessage, () -> chatClient.prompt()
                 .system(systemPrompt)
                 .user(userMessage)
                 .call()
-                .content();
+                .content());
     }
 
     // ─── 内部工具方法 ─────────────────────────────────────────
@@ -217,25 +224,26 @@ public class FormattingAgent {
      */
     private String callLLMJson(String stdout) throws Exception {
         String systemPrompt = buildJsonSystemPrompt();
-        String userMessage = "请将以下 Python 输出转换为结构化 JSON：\n\n" + stdout;
+        String userMessage = "\u8bf7\u5c06\u4ee5\u4e0b Python \u8f93\u51fa\u8f6c\u6362\u4e3a\u7ed3\u6784\u5316 JSON\uff1a\n\n" + stdout;
 
         ChatClient chatClient = chatClientFactory.createChatClient("formatting");
 
-        // 使用流式调用避免长时间阻塞
         StringBuilder response = new StringBuilder();
-        chatClient.prompt()
-                .system(systemPrompt)
-                .user(userMessage)
-                .stream()
-                .content()
-                .doOnNext(chunk -> {
-                    response.append(chunk);
-                    // 定期让出 CPU，避免完全阻塞
-                    if (response.length() % 100 == 0) {
-                        Thread.yield();
-                    }
-                })
-                .blockLast(); // 等待完成
+        tracedChatClientService.stream("formatting", systemPrompt + "\n" + userMessage, () -> {
+            chatClient.prompt()
+                    .system(systemPrompt)
+                    .user(userMessage)
+                    .stream()
+                    .content()
+                    .doOnNext(chunk -> {
+                        response.append(chunk);
+                        if (response.length() % 100 == 0) {
+                            Thread.yield();
+                        }
+                    })
+                    .blockLast();
+            return response.toString();
+        });
 
         return response.toString();
     }

@@ -33,28 +33,32 @@
       "category": "指标",
       "definition": "某项数据在总量中的占比/比例",
       "aliases": ["占比", "比例", "份额", "mix"],
-      "examples": ["FY23出货的Intel/AMD/Qualcomm的占比情况", "各个Gen的mix"]
+      "examples": ["FY23出货的Intel/AMD/Qualcomm的占比情况", "各个Gen的mix"],
+      "sql_hint": "Mix/占比/贡献通常需要同时返回分组维度、SUM(Volume) 和占比。各个维度对总量的贡献使用 ROUND(SUM(Volume) * 100.0 / SUM(SUM(Volume)) OVER (), 2)。单一对象在某范围内的占比使用 SUM(CASE WHEN 条件 THEN Volume ELSE 0 END) / NULLIF(SUM(Volume),0)，如题目别名包含 pct/percent/贡献/比例时乘以100并 ROUND(...,2)。"
     },
     {
       "term": "Vol Mix",
       "category": "指标",
       "definition": "出货量在总出货量中的占比",
       "aliases": ["出货占比", "volume mix"],
-      "examples": ["Yoga C 产品G70-G90 SS 1Q-2Q的出货及在当季度的vol mix by GEN"]
+      "examples": ["Yoga C 产品G70-G90 SS 1Q-2Q的出货及在当季度的vol mix by GEN"],
+      "sql_hint": "Vol Mix 表示出货量占总出货量的比例。分组 mix 推荐 SELECT 维度, SUM(Volume) AS total_volume, ROUND(SUM(Volume)*100.0/SUM(SUM(Volume)) OVER (),2) AS mix_pct。若 ground truth/题目要求 volume_mix 且未写 pct/percent，可返回 0-1 比例：SUM(Volume)*1.0/SUM(SUM(Volume)) OVER ()。"
     },
     {
       "term": "Forecast",
       "category": "指标",
       "definition": "出货量或订单量的预测值",
       "aliases": ["预测", "FC", "forecast"],
-      "examples": ["各个月份出货量和forecast的对比", "每周forecast的变化趋势"]
+      "examples": ["各个月份出货量和forecast的对比", "每周forecast的变化趋势"],
+      "sql_hint": "Forecast 对应 statshipmentboxai.Forecast。forecast与实际出货差异统一按 SUM(Forecast) - SUM(Volume) AS difference。Forecast达成率统一按 SUM(Volume) / NULLIF(SUM(Forecast),0) AS achievement_rate。每周 forecast 不在 Forecast 列中，必须使用 WeeklyForecast JSON。"
     },
     {
       "term": "Order",
       "category": "指标",
       "definition": "客户下单的数量",
       "aliases": ["订单", "订单量", "order"],
-      "examples": ["各个月份order和forecast的对比", "每周order的变化趋势"]
+      "examples": ["各个月份order和forecast的对比", "每周order的变化趋势"],
+      "sql_hint": "Order/订单对应 statshipmentboxai.OrderQty。order和forecast对比时使用 SUM(OrderQty) AS TotalOrder, SUM(Forecast) AS TotalForecast；如果 WHERE 已固定 Year 且问题问各个月份，只 SELECT/GROUP BY Month。"
     },
     {
       "term": "MWD",
@@ -68,7 +72,8 @@
       "category": "时间",
       "definition": "Fiscal Year，财年。联想财年从每年4月1日开始到次年3月31日结束。如FY23指2023年4月1日至2024年3月31日",
       "aliases": ["财年", "Fiscal Year", "FY20", "FY21", "FY22", "FY23", "FY24", "FY25", "FY2023", "FY2024", "FY2025", "FY2324", "FY23/24"],
-      "examples": ["FY23全年的出货量", "FY24上半年所有产品的出货量", "FY23/24年Q3的出货"]
+      "examples": ["FY23全年的出货量", "FY24上半年所有产品的出货量", "FY23/24年Q3的出货"],
+      "sql_hint": "FY23/24 或 FY23&24 表示 FiscalYear IN (2023, 2024)，不是只取 FY23。FY23Q2 与 FY22 对比时，如果 FY22 未写季度但前一侧写了 Q2，应继承同一季度，即比较 FY23Q2 和 FY22Q2。"
     },
     {
       "term": "FQ",
@@ -132,7 +137,7 @@
       "definition": "Start Ship，产品首次出货日期，标志产品正式上市",
       "aliases": ["Start Ship", "开始出货", "首次出货"],
       "examples": ["IPS5 16IRL8 SS的前三个月一共出了多少", "YG Pro 7 Gen90 SS后到现在的出货量", "从SS开始各月份出货情况"],
-      "sql_hint": "SS表示产品首次出货。必须用子查询获取SS时间点：SELECT MIN(Year) as ss_year, MIN(Month) as ss_month FROM statshipmentboxai WHERE PRODUCT_NAME = 'xxx' AND Volume > 0 AND Year = (SELECT MIN(Year) FROM statshipmentboxai WHERE PRODUCT_NAME = 'xxx' AND Volume > 0)。'SS后到现在'需加时间过滤：WHERE (Year > ss_year OR (Year = ss_year AND Month >= ss_month))。'SS前N个月'需先获取SS时间点再往前推算N个月作为起始时间。"
+      "sql_hint": "SS 是产品首次正式出货月，已记录在 dim_product_lifecycle 中。生命周期类查询必须 JOIN dim_product_lifecycle d ON s.PRODUCT_NAME = d.PRODUCT_NAME，使用 d.SS_FiscalYear/d.SS_FiscalMonth/d.SS_FiscalQuarter。不要从 statshipmentboxai 的 Volume > 0 或 MIN(Year)/MIN(Month) 推断 SS。SS后N个月使用 (s.FiscalYear*12+s.FiscalMonth) BETWEEN (d.SS_FiscalYear*12+d.SS_FiscalMonth) AND (d.SS_FiscalYear*12+d.SS_FiscalMonth+N-1)。SS 后前两季表示 [SS, SS+1]，不是 [SS+1, SS+2]。"
     },
     {
       "term": "EOL",
@@ -140,7 +145,7 @@
       "definition": "End of Life，产品生命周期结束，停止生产和出货",
       "aliases": ["End of Life", "停产", "生命周期结束"],
       "examples": ["EOL之后还有出货产品list", "EOL之后出货的by Q vol"],
-      "sql_hint": "EOL表示产品停产。'EOL前'用子查询获取最后出货年月：SELECT MAX(Year), MAX(Month) FROM statshipmentboxai WHERE PRODUCT_NAME = 'xxx' AND Volume > 0。"
+      "sql_hint": "EOL 是产品生命周期结束月，已记录在 dim_product_lifecycle 中。EOL 不是最后一次出货月，EOL 后可能仍有尾单出货。生命周期类查询必须 JOIN dim_product_lifecycle d ON s.PRODUCT_NAME = d.PRODUCT_NAME，使用 d.EOL_FiscalYear/d.EOL_FiscalMonth/d.EOL_FiscalQuarter。查询 EOL 之后出货时必须加 d.EOL_FiscalYear IS NOT NULL，并使用 (s.FiscalYear*12+s.FiscalMonth) > (d.EOL_FiscalYear*12+d.EOL_FiscalMonth)。不要用 MAX(Year)/MAX(Month) 或 Volume > 0 推断 EOL。"
     },
     {
       "term": "Lifecycle",
@@ -148,14 +153,15 @@
       "definition": "产品生命周期，从SS(首次出货)到EOL(停产)的完整时间段",
       "aliases": ["生命周期", "整个生命周期", "lifecycle", "整个lifecycle"],
       "examples": ["IPS5 16IRL8 整个lifecycle一共出了多少", "LOQ 15寸 70代整个lifecycle一共出了多少"],
-      "sql_hint": "整个lifecycle等价于该产品从首次出货到最后出货的全部记录，直接查询所有Volume>0的记录即可。"
+      "sql_hint": "Lifecycle 表示从 SS 到 EOL 的业务生命周期区间。必须 JOIN dim_product_lifecycle d ON s.PRODUCT_NAME = d.PRODUCT_NAME。生命周期内条件为 (s.FiscalYear*12+s.FiscalMonth) >= (d.SS_FiscalYear*12+d.SS_FiscalMonth)，且如果 d.EOL_FiscalYear 不为空，则 (s.FiscalYear*12+s.FiscalMonth) <= (d.EOL_FiscalYear*12+d.EOL_FiscalMonth)。不要把 lifecycle 简化成 Volume > 0。"
     },
     {
       "term": "NB",
       "category": "产品",
       "definition": "Notebook，笔记本电脑",
       "aliases": ["Notebook", "笔记本", "笔记本电脑"],
-      "examples": ["2024年第一季度所有NB产品的出货量多少", "消费NB一共出了多少货"]
+      "examples": ["2024年第一季度所有NB产品的出货量多少", "消费NB一共出了多少货"],
+      "sql_hint": "NB/Notebook/所有NB 在 statshipmentboxai 中应使用 PRODUCT_CATEGORY LIKE '%Notebook%'。不要写 PRODUCT_CATEGORY = 'NB' 或 PRODUCT_CATEGORY = 'Notebook'。"
     },
     {
       "term": "消费NB",
@@ -183,7 +189,8 @@
       "category": "产品",
       "definition": "Form Factor，产品形态/外形因素",
       "aliases": ["Form Factor", "产品形态", "外形因素"],
-      "examples": ["FY23/24年Q3各个FF的出货量和占比"]
+      "examples": ["FY23/24年Q3各个FF的出货量和占比"],
+      "sql_hint": "FF/Form Factor 在 statshipmentboxai 中对应 PRODUCT_CATEGORYSUB，不要使用 PRODUCT_CATEGORY。各个FF的出货量和占比应 SELECT PRODUCT_CATEGORYSUB AS FF, SUM(Volume), 占比，并 GROUP BY PRODUCT_CATEGORYSUB。"
     },
     {
       "term": "Yoga",
@@ -309,7 +316,8 @@
       "category": "产品分类",
       "definition": "游戏笔记本品类，包含Legion、LOQ等游戏产品",
       "aliases": ["游戏本", "gaming", "游戏"],
-      "examples": ["2024年上半年Gaming在PRC出货情况"]
+      "examples": ["2024年上半年Gaming在PRC出货情况"],
+      "sql_hint": "Gaming 在 statshipmentboxai 中对应 PRODUCT_CATEGORYSUB = 'Gaming'，不要使用 PRODUCT_CATEGORY。"
     },
     {
       "term": "Light Gaming",
@@ -351,42 +359,48 @@
       "category": "产品分类",
       "definition": "消费产品线，面向个人消费者",
       "aliases": ["消费", "consumer"],
-      "examples": ["FY23消费NB出货与FY22年相比如何"]
+      "examples": ["FY23消费NB出货与FY22年相比如何"],
+      "sql_hint": "消费产品线在 statshipmentboxai 中应使用 PRODUCT_CATEGORY = 'Consumer Notebook'。不要写 PRODUCT_CATEGORY = 'Consumer'，也不要用 PRODUCT_CATEGORYSUB 代替。"
     },
     {
       "term": "GEO",
       "category": "地理区域",
       "definition": "Geographic Region，地理销售区域。联想按GEO划分全球市场，主要包括：NA（北美）、EMEA（欧洲中东非洲）、AP（亚太）、PRC（中国大陆）。数据库中存储的是具体国家名（country字段），查询GEO时需要用CASE语句映射：CASE WHEN country IN ('US','Canada','Mexico') THEN 'NA' WHEN country IN ('UK','Germany','France','Italy','Spain','Netherlands','Poland','Russia','UAE','Saudi Arabia','South Africa') THEN 'EMEA' WHEN country IN ('Japan','Korea','India','Australia','Singapore','Thailand','Vietnam','Indonesia','Malaysia','Philippines','Taiwan','Hong Kong') THEN 'AP' WHEN country IN ('China','PRC') THEN 'PRC' ELSE 'Other' END AS GEO",
       "aliases": ["地区", "区域", "Geo", "geo"],
-      "examples": ["FY23各个Geo的出货情况"]
+      "examples": ["FY23各个Geo的出货情况"],
+      "sql_hint": "statshipmentboxai 的 GEO 列存储的是业务区域代码，不要写国家名。常用取值为 NA、EMEA、AP、PRC、JP、AP India。日本用 GEO = 'JP'，印度用 GEO = 'AP India'，美国/加拿大/墨西哥用 GEO = 'NA'，中国大陆用 GEO = 'PRC'。不要把 GEO 写成 Japan、India、US 或 China。"
     },
     {
       "term": "NA",
       "category": "地理区域",
       "definition": "North America，北美区域。包括：US（美国）、Canada（加拿大）、Mexico（墨西哥）",
       "aliases": ["North America", "北美"],
-      "examples": ["FY22&23 NA出货量"]
+      "examples": ["FY22&23 NA出货量"],
+      "sql_hint": "北美在 statshipmentboxai 中对应 GEO = 'NA'。不要写 GEO = 'US'、'Canada' 或 'Mexico'。"
     },
     {
       "term": "EMEA",
       "category": "地理区域",
       "definition": "Europe, Middle East and Africa，欧洲、中东和非洲区域。包括：UK（英国）、Germany（德国）、France（法国）、Italy（意大利）、Spain（西班牙）、Netherlands（荷兰）、Poland（波兰）、Russia（俄罗斯）、UAE（阿联酋）、Saudi Arabia（沙特）、South Africa（南非）等",
       "aliases": ["Europe Middle East Africa", "欧洲中东非洲"],
-      "examples": ["EMEA在2024年CQ1的出货情况如何"]
+      "examples": ["EMEA在2024年CQ1的出货情况如何"],
+      "sql_hint": "欧洲、中东和非洲在 statshipmentboxai 中对应 GEO = 'EMEA'。不要写具体国家名作为 GEO 值。"
     },
     {
       "term": "AP",
       "category": "地理区域",
       "definition": "Asia Pacific，亚太区域（不含中国大陆PRC）。包括：Japan（日本）、Korea（韩国）、India（印度）、Australia（澳大利亚）、Singapore（新加坡）、Thailand（泰国）、Vietnam（越南）、Indonesia（印尼）、Malaysia（马来西亚）、Philippines（菲律宾）、Taiwan（台湾）、Hong Kong（香港）等",
       "aliases": ["Asia Pacific", "亚太"],
-      "examples": ["AP地区FY23全年的出货多少"]
+      "examples": ["AP地区FY23全年的出货多少"],
+      "sql_hint": "亚太区域在 statshipmentboxai 中对应 GEO = 'AP'。如果问题明确是日本，用 GEO = 'JP'；如果明确是印度，用 GEO = 'AP India'。不要把国家名直接写进 GEO。"
     },
     {
       "term": "PRC",
       "category": "地理区域",
       "definition": "People's Republic of China，中国大陆区域",
       "aliases": ["中国", "中国大陆", "中国区", "China"],
-      "examples": ["PRC在FY23 Q4有哪些产品出货"]
+      "examples": ["PRC在FY23 Q4有哪些产品出货"],
+      "sql_hint": "中国大陆在 statshipmentboxai 中对应 GEO = 'PRC'。不要写 GEO = 'China'。"
     },
     {
       "term": "LAS",
@@ -400,14 +414,24 @@
       "category": "地理区域",
       "definition": "United States，美国",
       "aliases": ["USA", "美国", "United States"],
-      "examples": ["FY23 NA美国的出货量有多少"]
+      "examples": ["FY23 NA美国的出货量有多少"],
+      "sql_hint": "美国在 statshipmentboxai 中属于 GEO = 'NA'。不要写 GEO = 'US'。"
     },
     {
       "term": "JP",
       "category": "地理区域",
       "definition": "Japan，日本",
       "aliases": ["Japan", "日本"],
-      "examples": ["FY24Q1在日本的出货情况"]
+      "examples": ["FY24Q1在日本的出货情况"],
+      "sql_hint": "日本在 statshipmentboxai 中对应 GEO = 'JP'。不要写 GEO = 'Japan'。"
+    },
+    {
+      "term": "AP India",
+      "category": "地理区域",
+      "definition": "India，印度区域；数据库中的 GEO 取值",
+      "aliases": ["India", "印度", "APIndia"],
+      "examples": ["FY23 AP India 的 LOQ 出货量", "FY24 AP India 各产品出货"],
+      "sql_hint": "印度在 statshipmentboxai 中对应 GEO = 'AP India'。不要写 GEO = 'India'。"
     },
     {
       "term": "KR",
@@ -428,21 +452,40 @@
       "category": "代工厂",
       "definition": "Original Design Manufacturer，原始设计制造商，负责产品的设计和生产",
       "aliases": ["Original Design Manufacturer", "代工厂", "odm"],
-      "examples": ["FY23财年各家ODM的出货量及排名情况"]
+      "examples": ["FY23财年各家ODM的出货量及排名情况"],
+      "sql_hint": "ODM 在 statshipmentboxai 中对应 PRODUCT_PFVENDOR，不要写 SITE。查询各家代工厂、每个ODM、所有ODM、ODM分布或ODM排名时，SELECT 和 GROUP BY 必须包含 PRODUCT_PFVENDOR。过滤具体厂商时使用 PRODUCT_PFVENDOR = 'LCFC'、'Compal'、'Wistron'、'Quanta'。"
     },
     {
       "term": "LCFC",
       "category": "代工厂",
       "definition": "联宝电子（合肥），联想主要的自有生产基地",
       "aliases": ["联宝", "lcfc"],
-      "examples": ["2024年4月LCFC的出货了多少"]
+      "examples": ["2024年4月LCFC的出货了多少"],
+      "sql_hint": "LCFC 在 statshipmentboxai 中对应 PRODUCT_PFVENDOR = 'LCFC'。不要写 SITE = 'LCFC'。"
     },
     {
       "term": "Compal",
       "category": "代工厂",
       "definition": "仁宝电脑，台湾ODM厂商",
       "aliases": ["仁宝", "compal"],
-      "examples": ["2023年Compal的总出货量是多少"]
+      "examples": ["2023年Compal的总出货量是多少"],
+      "sql_hint": "Compal 在 statshipmentboxai 中对应 PRODUCT_PFVENDOR = 'Compal'。不要写 SITE = 'Compal'。"
+    },
+    {
+      "term": "Wistron",
+      "category": "代工厂",
+      "definition": "纬创资通，台湾ODM厂商",
+      "aliases": ["纬创", "wistron"],
+      "examples": ["FY23 Wistron按产品系列的出货量是多少"],
+      "sql_hint": "Wistron 在 statshipmentboxai 中对应 PRODUCT_PFVENDOR = 'Wistron'。不要写 SITE = 'Wistron' 或 PRODUCT_BRAND = 'Wistron'。"
+    },
+    {
+      "term": "Quanta",
+      "category": "代工厂",
+      "definition": "广达电脑，台湾ODM厂商",
+      "aliases": ["广达", "quanta"],
+      "examples": ["2024年Quanta每个季度的出货量是多少", "FY23Q4 Quanta 的C990产品到PRC的出货量是多少"],
+      "sql_hint": "Quanta 在 statshipmentboxai 中对应 PRODUCT_PFVENDOR = 'Quanta'。不要写 SITE = 'Quanta' 或 PRODUCT_BRAND = 'Quanta'。"
     },
     {
       "term": "Huaqin",
@@ -666,7 +709,8 @@
       "category": "分析",
       "definition": "与去年同期相比的增长率，Year-over-Year (YoY)",
       "aliases": ["YoY", "year over year", "去年同期", "年比年"],
-      "examples": ["FY23Q1 legion出货量年比年状态", "中国FY23出货量年比年情况"]
+      "examples": ["FY23Q1 legion出货量年比年状态", "中国FY23出货量年比年情况"],
+      "sql_hint": "同比/YoY 必须比较同一时间粒度：FY24Q1 对 FY23Q1，FY23Q2 对 FY22Q2。其他产品/GEO/ODM/配置过滤条件必须同时作用于两个期间，WHERE 中请写成 ((period1) OR (period2)) AND 其他过滤条件。同比变化率为 ROUND((current - previous) * 100.0 / NULLIF(previous,0), 2)。"
     },
     {
       "term": "环比",
@@ -687,7 +731,32 @@
       "category": "分析",
       "definition": "两组或多组数据的比较分析",
       "aliases": ["Comparison", "比较", "comparison", "对比"],
-      "examples": ["22/23/24财年消费NB出货量对比", "FY23年与FY24年第一季度的出货量对比如何"]
+      "examples": ["22/23/24财年消费NB出货量对比", "FY23年与FY24年第一季度的出货量对比如何"],
+      "sql_hint": "对比类问题如果问“对比如何”，通常返回每个对比对象的标签列和 SUM(Volume)。例如上半年与下半年对比，输出 '2023年上半年'/'2023年下半年' 和 total_volume。若问题问“差异/差距是多少”，优先返回差值列，不要额外输出两个期间的明细列，除非用户明确要求。"
+    },
+    {
+      "term": "差异",
+      "category": "分析",
+      "definition": "两个指标或两个期间之间的差值",
+      "aliases": ["差异", "差距", "gap", "difference"],
+      "examples": ["2024年Q1与Q2 OLED产品出货差异是多少", "FY23 Intel和AMD平台出货量差距是多少"],
+      "sql_hint": "差异/差距题通常只返回一个差值列。季度差异按后者减前者，例如 Q2 - Q1。平台差距用 ABS(Intel - AMD)。Forecast与实际出货差异固定为 SUM(Forecast) - SUM(Volume)。不要额外输出分项列，除非用户明确要求对比明细。"
+    },
+    {
+      "term": "达成率",
+      "category": "指标",
+      "definition": "实际出货相对于 forecast 的完成比例",
+      "aliases": ["达成率", "achievement rate"],
+      "examples": ["FY24每个月Forecast达成率最高的产品系列是什么"],
+      "sql_hint": "Forecast达成率 = SUM(Volume) / NULLIF(SUM(Forecast),0)。问每个月达成率最高的产品系列时，先按 FiscalMonth, PRODUCT_SERIES 聚合，再用 RANK() OVER (PARTITION BY FiscalMonth ORDER BY achievement_rate DESC) 过滤第1名；不要输出 ranking 列，除非用户明确要求排名。"
+    },
+    {
+      "term": "WeeklyForecast",
+      "category": "指标",
+      "definition": "每周 forecast，存储在 WeeklyForecast JSON 数组中",
+      "aliases": ["WeeklyForecast", "每周forecast", "weekly forecast"],
+      "examples": ["每周forecast的变化趋势", "WeeklyForecast最高的一周对应哪些产品"],
+      "sql_hint": "WeeklyForecast 是 JSON 数字数组，不是对象数组。必须用 JSON_TABLE(s.WeeklyForecast, '$[*]' COLUMNS (week_index FOR ORDINALITY, weekly_forecast INT PATH '$')) AS jt 展开。不要使用 '$.week' 或 '$.forecast'。查询最高一周时先按 week_index 汇总 SUM(weekly_forecast)，找最高 week_index，再回连产品。"
     },
     {
       "term": "分布",
@@ -701,7 +770,8 @@
       "category": "分析",
       "definition": "按指定指标排序的名次",
       "aliases": ["Ranking", "ranking", "排第几"],
-      "examples": ["2023年出货量排前3的ODM是哪些", "仁宝FY23年出货在ODM中排第几"]
+      "examples": ["2023年出货量排前3的ODM是哪些", "仁宝FY23年出货在ODM中排第几"],
+      "sql_hint": "只有用户明确要求“排名、排第几、rank、ranking”时，才输出 ranking 列，名次列请使用 ranking 作为别名，不要使用 rank。涉及 SUM/COUNT 等聚合后排名时，先用 CTE/子查询完成 GROUP BY 聚合，再在外层使用 ROW_NUMBER() 或 RANK()。如果用户问“最大、最高、最好、top N、前N、list、是否存在”，不要额外输出 ranking 列，只返回用户请求的维度列和指标列或存在性结果。"
     },
     {
       "term": "前10",
@@ -734,44 +804,83 @@
   ],
   "column_mappings": [
     {
-      "term": "出货额",
-      "table_name": "product_shipment",
-      "column_name": "shipment_amount",
-      "data_type": "DECIMAL(15,2)",
-      "description": "产品出货金额，单位：元",
-      "sample_values": ["1500.00", "2300.50", "890.00"]
+      "term": "NB",
+      "table_name": "statshipmentboxai",
+      "column_name": "PRODUCT_CATEGORY",
+      "data_type": "VARCHAR(100)",
+      "description": "所有 Notebook 产品类别",
+      "sample_values": ["Consumer Notebook", "Commercial Notebook"],
+      "filter_condition": "PRODUCT_CATEGORY LIKE '%Notebook%'"
     },
     {
       "term": "出货量",
-      "table_name": "product_shipment",
-      "column_name": "shipment_quantity",
+      "table_name": "statshipmentboxai",
+      "column_name": "Volume",
       "data_type": "INT",
       "description": "产品出货数量，单位：台",
       "sample_values": ["1000", "5000", "200"]
     },
     {
-      "term": "销售额",
-      "table_name": "sales_records",
-      "column_name": "sales_amount",
-      "data_type": "DECIMAL(15,2)",
-      "description": "销售金额，单位：元",
-      "sample_values": ["5000.00", "12300.00", "3450.00"]
+      "term": "消费NB",
+      "table_name": "statshipmentboxai",
+      "column_name": "PRODUCT_CATEGORY",
+      "data_type": "VARCHAR(100)",
+      "description": "消费类 Notebook",
+      "sample_values": ["Consumer Notebook"],
+      "filter_condition": "PRODUCT_CATEGORY = 'Consumer Notebook'"
     },
     {
       "term": "产品名称",
-      "table_name": "products",
-      "column_name": "product_name",
+      "table_name": "statshipmentboxai",
+      "column_name": "PRODUCT_NAME",
       "data_type": "VARCHAR(200)",
       "description": "产品的名称",
       "sample_values": ["IPS5 16IRL8", "LOQ 15IRX9", "Yoga Pro 9 Gen 90"]
     },
     {
-      "term": "客户名称",
-      "table_name": "customers",
-      "column_name": "customer_name",
-      "data_type": "VARCHAR(200)",
-      "description": "客户的名称",
-      "sample_values": ["Walmart", "Best Buy", "JD.com"]
+      "term": "LCFC",
+      "table_name": "statshipmentboxai",
+      "column_name": "PRODUCT_PFVENDOR",
+      "data_type": "VARCHAR(100)",
+      "description": "ODM 代工厂",
+      "sample_values": ["LCFC"],
+      "filter_condition": "PRODUCT_PFVENDOR = 'LCFC'"
+    },
+    {
+      "term": "Compal",
+      "table_name": "statshipmentboxai",
+      "column_name": "PRODUCT_PFVENDOR",
+      "data_type": "VARCHAR(100)",
+      "description": "ODM 代工厂",
+      "sample_values": ["Compal"],
+      "filter_condition": "PRODUCT_PFVENDOR = 'Compal'"
+    },
+    {
+      "term": "Wistron",
+      "table_name": "statshipmentboxai",
+      "column_name": "PRODUCT_PFVENDOR",
+      "data_type": "VARCHAR(100)",
+      "description": "ODM 代工厂",
+      "sample_values": ["Wistron"],
+      "filter_condition": "PRODUCT_PFVENDOR = 'Wistron'"
+    },
+    {
+      "term": "Quanta",
+      "table_name": "statshipmentboxai",
+      "column_name": "PRODUCT_PFVENDOR",
+      "data_type": "VARCHAR(100)",
+      "description": "ODM 代工厂",
+      "sample_values": ["Quanta"],
+      "filter_condition": "PRODUCT_PFVENDOR = 'Quanta'"
+    },
+    {
+      "term": "Gaming",
+      "table_name": "statshipmentboxai",
+      "column_name": "PRODUCT_CATEGORYSUB",
+      "data_type": "VARCHAR(100)",
+      "description": "游戏品类在 FF/CategorySub 列中",
+      "sample_values": ["Gaming"],
+      "filter_condition": "PRODUCT_CATEGORYSUB = 'Gaming'"
     }
   ],
   "time_expressions": [

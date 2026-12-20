@@ -4,6 +4,7 @@ import com.chatbi.config.ModelOptionsProvider;
 import com.chatbi.context.SseEmitterContext;
 import com.chatbi.dto.SubTaskResult;
 import com.chatbi.factory.DynamicChatClientFactory;
+import com.chatbi.trace.TracedChatClientService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -27,13 +28,16 @@ public class CodeAgent {
     private final ModelOptionsProvider modelOptions;
     private final FunctionCallback executeCodeFunction;
     private final ObjectMapper objectMapper;
+    private final TracedChatClientService tracedChatClientService;
 
     public CodeAgent(DynamicChatClientFactory chatClientFactory,
                      ModelOptionsProvider modelOptions,
-                     @Qualifier("executeCodeFunction") FunctionCallback executeCodeFunction) {
+                     @Qualifier("executeCodeFunction") FunctionCallback executeCodeFunction,
+                     TracedChatClientService tracedChatClientService) {
         this.chatClientFactory = chatClientFactory;
         this.modelOptions = modelOptions;
         this.executeCodeFunction = executeCodeFunction;
+        this.tracedChatClientService = tracedChatClientService;
         this.objectMapper = new ObjectMapper();
     }
 
@@ -269,10 +273,10 @@ public class CodeAgent {
 
         try {
             ChatClient chatClient = chatClientFactory.createChatClient("code-agent");
-            String response = chatClient.prompt()
+            String response = tracedChatClientService.call("code-agent", prompt, () -> chatClient.prompt()
                     .user(prompt)
                     .call()
-                    .content();
+                    .content());
 
             return extractCodeBlock(response);
         } catch (Exception e) {
@@ -289,10 +293,10 @@ public class CodeAgent {
 
         try {
             ChatClient chatClient = chatClientFactory.createChatClient("code-agent");
-            String response = chatClient.prompt()
+            String response = tracedChatClientService.call("code-agent", prompt, () -> chatClient.prompt()
                     .user(prompt)
                     .call()
-                    .content();
+                    .content());
 
             return extractCodeBlock(response);
         } catch (Exception e) {

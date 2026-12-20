@@ -37,108 +37,39 @@ ChatBI 是一个现代化的智能数据分析平台，允许用户通过自然�
 
 ### 前置要求
 
-确保你的开发环境已安装以下工具：
-
-- **Node.js** 18.x 或 20.x
-- **Java** 17 或更高版本
-- **Maven** 3.6+
+- **Node.js** 18+
+- **Java** 17+ & Maven 3.6+
 - **Python** 3.8+
 - **MySQL** 8.0+
-- **Git**
+- 网络代理（默认 127.0.0.1:7890，可在启动脚本中修改）
 
-### 1. 克隆项目
+### 1. 启动后端（一键脚本）
 
-```bash
-git clone https://github.com/FJWangYantao/ChatBI.git
-cd ChatBI
+双击运行：
+
+```
+backend\start-all-services.bat
 ```
 
-### 2. 配置数据库
+脚本会自动启动以下全部服务：
 
-```bash
-# 创建数据库
-mysql -u root -p
-CREATE DATABASE chatbi DEFAULT CHARACTER SET utf8mb4;
+| 服务               | 端口 | 说明                     |
+| ------------------ | ---- | ------------------------ |
+| 意图识别服务       | 8001 | 需加载模型，约30秒       |
+| 实体识别服务       | 8002 | 需加载模型，约30秒       |
+| 沙箱执行服务       | 8003 | 首次启动自动创建虚拟环境 |
+| MCP 知识库服务     | 8004 | 首次启动自动创建虚拟环境 |
+| Spring Boot 主服务 | 8080 | Java 后端 API            |
 
-# 运行初始化脚本（如果有）
-# mysql -u root -p chatbi < init-db.sql
-```
-
-### 3. 启动后端服务
-
-#### 3.1 启动主服务（Spring Boot）
-
-```bash
-cd backend
-
-# 配置数据库连接
-# 编辑 src/main/resources/application.properties
-# spring.datasource.url=jdbc:mysql://localhost:3306/chatbi
-# spring.datasource.username=your_username
-# spring.datasource.password=your_password
-
-# 安装依赖并启动
-mvn clean install
-mvn spring-boot:run
-```
-
-服务将在 `http://localhost:8080` 启动
-
-#### 3.2 启动意图识别服务（Python）
-
-```bash
-cd backend/intent-service
-
-# 创建虚拟环境
-python -m venv venv
-
-# 激活虚拟环境
-# Windows:
-venv\Scripts\activate
-# Linux/Mac:
-# source venv/bin/activate
-
-# 安装依赖
-pip install -r requirements.txt
-
-# 启动服务
-python intent_api.py
-```
-
-服务将在 `http://localhost:5000` 启动
-
-#### 3.3 启动代码沙箱服务（Python）
-
-```bash
-cd backend/sandbox-service
-
-# 创建虚拟环境
-python -m venv venv
-venv\Scripts\activate  # Windows
-# source venv/bin/activate  # Linux/Mac
-
-# 安装依赖
-pip install -r requirements.txt
-
-# 启动服务
-python main.py
-```
-
-服务将在 `http://localhost:5001` 启动
-
-### 4. 启动前端
+### 2. 启动前端
 
 ```bash
 cd frontend
-
-# 安装依赖
-npm install
-
-# 启动开发服务器
-npm run dev
+npm install    # 首次启动需要安装依赖
+npm run dev    # 启动开发服务器
 ```
 
-访问 `http://localhost:3000` 查看应用
+访问 http://localhost:3000 即可使用
 
 ## 📁 项目结构
 
@@ -194,119 +125,9 @@ SPRING_DATASOURCE_USERNAME=your_username
 SPRING_DATASOURCE_PASSWORD=your_password
 
 # AI 配置
-OPENAI_API_KEY=your_openai_api_key
-OPENAI_API_BASE=https://api.openai.com/v1
+在前端配置，后端读取应用前端配置结果
 
 # 服务端口
 INTENT_SERVICE_PORT=5000
 SANDBOX_SERVICE_PORT=5001
 ```
-
-### 开发流程
-
-1. **创建新分支**
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
-
-2. **开发和测试**
-   - 后端：修改代码后运行 `mvn test`
-   - 前端：修改代码后自动热重载
-
-3. **提交代码**
-   ```bash
-   git add .
-   git commit -m "feat: add your feature description"
-   git push origin feature/your-feature-name
-   ```
-
-4. **创建 Pull Request**
-   - 访问 GitHub 仓库
-   - 创建 PR 并等待审核
-
-### 代码规范
-
-- **Java**: 遵循 Google Java Style Guide
-- **TypeScript/React**: 使用 ESLint 和 Prettier
-- **Python**: 遵循 PEP 8 规范
-- **提交信息**: 使用 Conventional Commits 格式
-
-## 📦 构建和部署
-
-### 构建生产版本
-
-```bash
-# 后端
-cd backend
-mvn clean package
-# 生成的 JAR 文件在 target/ 目录
-
-# 前端
-cd frontend
-npm run build
-# 生成的静态文件在 .next/ 目录
-```
-
-### Docker 部署（待完善）
-
-```bash
-# 构建镜像
-docker-compose build
-
-# 启动服务
-docker-compose up -d
-```
-
-## 🧪 测试
-
-```bash
-# 后端单元测试
-cd backend
-mvn test
-
-# 前端测试
-cd frontend
-npm test
-
-# 集成测试
-npm run test:integration
-```
-
-## 📝 API 文档
-
-启动后端服务后，访问：
-- Swagger UI: `http://localhost:8080/swagger-ui.html`
-- API Docs: `http://localhost:8080/v3/api-docs`
-
-## 🤝 贡献指南
-
-欢迎贡献代码！请遵循以下步骤：
-
-1. Fork 本仓库
-2. 创建特性分支 (`git checkout -b feature/AmazingFeature`)
-3. 提交更改 (`git commit -m 'Add some AmazingFeature'`)
-4. 推送到分支 (`git push origin feature/AmazingFeature`)
-5. 创建 Pull Request
-
-## 📄 许可证
-
-本项目采用 MIT 许可证 - 详见 [LICENSE](LICENSE) 文件
-
-## 👥 团队
-
-- **项目负责人**: [FJWangYantao](https://github.com/FJWangYantao)
-
-## 📮 联系方式
-
-如有问题或建议，请通过以下方式联系：
-
-- 提交 [Issue](https://github.com/FJWangYantao/ChatBI/issues)
-- 发送邮件至: your-email@example.com
-
-## 🙏 致谢
-
-感谢所有为本项目做出贡献的开发者！
-
----
-
-**注意**: 本项目仍在积极开发中，部分功能可能尚未完善。

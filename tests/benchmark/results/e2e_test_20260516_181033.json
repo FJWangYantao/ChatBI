@@ -1,0 +1,53 @@
+{
+  "test_time": "2026-05-16T18:10:33.773539",
+  "config": {
+    "backend": "http://localhost:8080/api",
+    "provider": "deepseek",
+    "model": "deepseek-v4-flash",
+    "thinking": false
+  },
+  "results": [
+    {
+      "id": "Q001",
+      "question": "2024年4月所有产品的出货量一共多少？",
+      "first_token_ms": 6997,
+      "total_duration_ms": 14243,
+      "sql_execution_success": null,
+      "generated_sql": "SELECT SUM(Volume) FROM statshipmentboxai WHERE Year = 2024 AND Month = 4",
+      "prompt_tokens": 11973,
+      "completion_tokens": 374,
+      "total_tokens": 12347,
+      "cache_hit_tokens": 11520,
+      "cache_miss_tokens": 453,
+      "error": ""
+    },
+    {
+      "id": "Q002",
+      "question": "23财年消费NB 后半年一共出了多少货？",
+      "first_token_ms": null,
+      "total_duration_ms": 49342,
+      "sql_execution_success": null,
+      "generated_sql": "",
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null,
+      "error": ""
+    },
+    {
+      "id": "Q003",
+      "question": "FY23全年所有产品的出货量",
+      "first_token_ms": null,
+      "total_duration_ms": 2553,
+      "sql_execution_success": null,
+      "generated_sql": "",
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null,
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null,
+      "error": ""
+    }
+  ]
+}
